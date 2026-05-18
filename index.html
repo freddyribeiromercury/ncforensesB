@@ -1,1713 +1,1011 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>NC Forenses — Ciência Forense de Precisão</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet"/>
-
-  <style>
-    :root {
-      --bg:          #07090f;
-      --surface:     #0c0f18;
-      --surface-2:   #131826;
-      --surface-3:   #1a2030;
-      --accent:      #00e0a8;
-      --accent-dim:  rgba(0,224,168,0.09);
-      --accent-glow: rgba(0,224,168,0.22);
-      --text:        #dde3f0;
-      --text-muted:  rgba(221,227,240,0.46);
-      --border:      rgba(221,227,240,0.07);
-      --border-2:    rgba(221,227,240,0.12);
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NC Forenses — Instituto de Ciências Forenses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;0,14..32,900;1,14..32,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest/dist/hls.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { 'nc-bg': '#070b0a', 'nc-green': '#5ed29c' },
+          fontFamily: {
+            'inter': ['Inter', 'sans-serif'],
+            'jakarta': ['Plus Jakarta Sans', 'sans-serif'],
+            'instrument': ['Instrument Serif', 'serif'],
+          }
+        }
+      }
     }
-
+  </script>
+  <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
+    body { background: #070b0a; color: white; font-family: 'Inter', sans-serif; overflow-x: hidden; }
 
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-size: 15px;
-      line-height: 1.65;
-      overflow-x: hidden;
+    .liquid-glass {
+      background: rgba(255,255,255,0.01);
+      background-blend-mode: luminosity;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.1);
+      position: relative;
+      border-radius: 16px;
     }
-
-    body::after {
+    .liquid-glass::before {
       content: '';
-      position: fixed;
+      position: absolute;
       inset: 0;
+      padding: 1.4px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0.04) 100%);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      border-radius: inherit;
       pointer-events: none;
-      z-index: 1000;
-      opacity: 0.025;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
     }
 
-    /* NAV */
-    #nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 200;
-      height: 64px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 clamp(20px, 5vw, 72px);
-      background: rgba(7, 9, 15, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
-      transition: height 0.25s ease, border-color 0.25s ease;
-    }
-
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-    }
-
-    .logo-mark {
-      width: 34px; height: 34px;
-      background: var(--accent);
-      border-radius: 7px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Space Mono', monospace;
-      font-weight: 700;
-      font-size: 12px;
-      color: #07090f;
-      flex-shrink: 0;
-    }
-
-    .logo-text {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.06em;
-      color: #fff;
-    }
-
-    .logo-text span { color: var(--accent); }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-      list-style: none;
-    }
-
-    .nav-links a {
-      font-family: 'DM Sans', sans-serif;
+    .nav-link {
+      color: rgba(255,255,255,0.65);
       font-size: 13px;
       font-weight: 500;
-      letter-spacing: 0.04em;
-      color: var(--text-muted);
+      letter-spacing: 0.08em;
       text-decoration: none;
-      transition: color 0.18s ease;
-      position: relative;
+      transition: color 0.25s ease;
     }
+    .nav-link:hover { color: #5ed29c; }
 
-    .nav-links a::after {
-      content: '';
-      position: absolute;
-      bottom: -3px; left: 0; right: 0;
-      height: 1px;
-      background: var(--accent);
-      transform: scaleX(0);
-      transform-origin: left;
-      transition: transform 0.22s cubic-bezier(0.4,0,0.2,1);
-    }
-
-    .nav-links a:hover { color: #fff; }
-    .nav-links a:hover::after { transform: scaleX(1); }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--accent);
-      color: #07090f;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      padding: 9px 20px;
-      border-radius: 7px;
-      border: none;
-      cursor: pointer;
-      text-decoration: none;
-      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease;
-    }
-
-    .btn-primary:hover {
-      opacity: 0.88;
-      transform: translateY(-2px);
-      box-shadow: 0 6px 24px var(--accent-glow);
-    }
-
-    .btn-primary:active { transform: translateY(0); }
-    .btn-primary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-    .btn-outline {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: transparent;
-      color: var(--text);
-      font-family: 'DM Sans', sans-serif;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      padding: 9px 20px;
-      border-radius: 7px;
-      border: 1px solid var(--border-2);
-      cursor: pointer;
-      text-decoration: none;
-      transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
-    }
-
-    .btn-outline:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      transform: translateY(-2px);
-    }
-
-    .btn-outline:active { transform: translateY(0); }
-
-    .hamburger {
-      display: none;
-      background: none;
-      border: 1px solid var(--border-2);
-      padding: 8px 10px;
-      border-radius: 7px;
-      color: var(--text);
-      cursor: pointer;
-      gap: 4px;
-      flex-direction: column;
-      transition: border-color 0.2s ease;
-    }
-
-    .hamburger:hover { border-color: var(--accent); }
-
-    .hamburger span {
-      display: block;
-      width: 16px; height: 1.5px;
-      background: currentColor;
-    }
-
-    .mobile-menu {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 190;
-      background: rgba(7, 9, 15, 0.97);
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 40px;
-    }
-
-    .mobile-menu.open { display: flex; }
-
-    .mobile-menu a {
-      font-family: 'Syne', sans-serif;
-      font-size: 30px;
-      font-weight: 700;
-      color: rgba(221,227,240,0.75);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-      transition: color 0.18s ease;
-    }
-
-    .mobile-menu a:hover { color: var(--accent); }
-
-    .mobile-close {
-      position: absolute;
-      top: 18px;
-      right: clamp(20px, 5vw, 72px);
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 30px;
-      cursor: pointer;
-      line-height: 1;
-      transition: color 0.18s ease;
-    }
-
-    .mobile-close:hover { color: #fff; }
-
-    /* SECTIONS */
-    .section { padding: clamp(72px, 10vw, 120px) clamp(20px, 7vw, 96px); }
-
-    .section-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      font-family: 'Space Mono', monospace;
-      font-size: 10px;
-      font-weight: 400;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 20px;
-    }
-
-    .section-label::before {
-      content: '';
-      display: block;
-      width: 22px; height: 1px;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .section-title {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: clamp(26px, 3.8vw, 46px);
-      line-height: 1.07;
-      letter-spacing: -0.02em;
-      color: #fff;
-    }
-
-    .section-sub {
-      font-size: 15px;
-      line-height: 1.75;
-      color: var(--text-muted);
-      margin-top: 14px;
-    }
-
-    /* SCROLL REVEAL */
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 0.6s cubic-bezier(0.4,0,0.2,1), transform 0.6s cubic-bezier(0.4,0,0.2,1);
-    }
-
-    .reveal.visible { opacity: 1; transform: translateY(0); }
-    .reveal-delay-1 { transition-delay: 0.1s; }
-    .reveal-delay-2 { transition-delay: 0.2s; }
-    .reveal-delay-3 { transition-delay: 0.3s; }
-    .reveal-delay-4 { transition-delay: 0.4s; }
-    .reveal-delay-5 { transition-delay: 0.5s; }
-    .reveal-delay-6 { transition-delay: 0.6s; }
-
-    /* HERO */
-    #hero {
-      position: relative;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 0 clamp(20px, 7vw, 96px) clamp(60px, 8vw, 100px);
-      overflow: hidden;
-    }
-
-    .hero-bg-text {
-      position: absolute;
-      top: 50%;
-      right: -2%;
-      transform: translateY(-50%);
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: clamp(120px, 18vw, 240px);
-      letter-spacing: -0.04em;
-      color: rgba(221,227,240,0.025);
-      pointer-events: none;
-      white-space: nowrap;
-      user-select: none;
-      line-height: 1;
-    }
-
-    .hero-radial {
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 60%;
-      background:
-        radial-gradient(ellipse 70% 50% at 20% 30%, rgba(0,224,168,0.08) 0%, transparent 70%),
-        radial-gradient(ellipse 50% 40% at 75% 20%, rgba(0,100,200,0.06) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .hero-scan {
-      position: absolute;
-      left: 0; right: 0;
-      height: 1px;
-      background: linear-gradient(to right, transparent, var(--accent-glow), transparent);
-      animation: scan 5s linear infinite;
-      pointer-events: none;
-    }
-
-    @keyframes scan {
-      0%   { top: 0%; opacity: 0; }
-      5%   { opacity: 1; }
-      95%  { opacity: 1; }
-      100% { top: 100%; opacity: 0; }
-    }
-
-    .hero-grid {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background-image:
-        linear-gradient(var(--border) 1px, transparent 1px),
-        linear-gradient(90deg, var(--border) 1px, transparent 1px);
-      background-size: 64px 64px;
-      mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--accent-dim);
-      border: 1px solid rgba(0,224,168,0.2);
-      border-radius: 100px;
-      padding: 6px 14px 6px 8px;
-      font-family: 'Space Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 28px;
-      width: fit-content;
-    }
-
-    .hero-badge-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      animation: blink 2s ease-in-out infinite;
-    }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.8); }
-    }
-
-    .hero-h1 {
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: clamp(42px, 7.5vw, 94px);
-      line-height: 0.96;
-      letter-spacing: -0.03em;
-      color: #fff;
-      text-transform: uppercase;
-      margin-bottom: 24px;
-    }
-
-    .hero-h1 em {
-      font-style: italic;
-      color: var(--accent);
-      font-weight: 700;
-    }
-
-    .hero-desc {
-      font-size: clamp(14px, 1.4vw, 16px);
-      line-height: 1.78;
-      color: var(--text-muted);
-      max-width: 500px;
-      margin-bottom: 40px;
-    }
-
-    .hero-ctas {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .hero-stats {
-      position: absolute;
-      right: clamp(20px, 7vw, 96px);
-      bottom: clamp(60px, 8vw, 100px);
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      text-align: right;
-    }
-
-    .hero-stat-num {
-      font-family: 'Space Mono', monospace;
-      font-size: clamp(26px, 3vw, 40px);
-      font-weight: 700;
-      color: #fff;
-      line-height: 1;
-      letter-spacing: -0.02em;
-    }
-
-    .hero-stat-num span { color: var(--accent); }
-
-    .hero-stat-label {
+    .section-tag {
+      font-family: 'Plus Jakarta Sans', sans-serif;
       font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-top: 3px;
-    }
-
-    .hero-stat-line {
-      width: 1px; height: 40px;
-      background: var(--border-2);
-      margin-left: auto;
-    }
-
-    /* LABORATÓRIO */
-    #laboratorio { background: var(--surface); }
-
-    .lab-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: clamp(40px, 6vw, 80px);
-      align-items: center;
-    }
-
-    .lab-visual {
-      position: relative;
-      border-radius: 16px;
-      overflow: hidden;
-      aspect-ratio: 4/3;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-    }
-
-    .lab-visual img {
-      width: 100%; height: 100%;
-      object-fit: cover;
-      opacity: 0.5;
-      mix-blend-mode: luminosity;
-      display: block;
-    }
-
-    .lab-visual-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg, rgba(0,224,168,0.08) 0%, transparent 60%);
-    }
-
-    .lab-corner {
-      position: absolute;
-      width: 24px; height: 24px;
-      border-color: var(--accent);
-      border-style: solid;
-      opacity: 0.6;
-    }
-
-    .lab-corner.tl { top: 16px; left: 16px; border-width: 2px 0 0 2px; }
-    .lab-corner.tr { top: 16px; right: 16px; border-width: 2px 2px 0 0; }
-    .lab-corner.bl { bottom: 16px; left: 16px; border-width: 0 0 2px 2px; }
-    .lab-corner.br { bottom: 16px; right: 16px; border-width: 0 2px 2px 0; }
-
-    .lab-scan {
-      position: absolute;
-      left: 0; right: 0;
-      top: 0;
-      height: 2px;
-      background: linear-gradient(to right, transparent, var(--accent), transparent);
-      animation: scan-card 4s ease-in-out infinite;
-      opacity: 0.7;
-    }
-
-    @keyframes scan-card {
-      0%   { top: 0%; opacity: 0; }
-      10%  { opacity: 0.7; }
-      90%  { opacity: 0.7; }
-      100% { top: 100%; opacity: 0; }
-    }
-
-    .lab-caption {
-      position: absolute;
-      bottom: 16px; left: 16px; right: 16px;
-      font-family: 'Space Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      color: var(--accent);
-      opacity: 0.7;
-    }
-
-    .features-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-top: 32px;
-    }
-
-    .feature-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 16px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      transition: border-color 0.22s ease, background 0.22s ease;
-    }
-
-    .feature-item:hover {
-      border-color: rgba(0,224,168,0.25);
-      background: var(--surface-3);
-    }
-
-    .feature-icon {
-      width: 36px; height: 36px;
-      border-radius: 8px;
-      background: var(--accent-dim);
-      border: 1px solid rgba(0,224,168,0.15);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      color: var(--accent);
-    }
-
-    .feature-title {
-      font-family: 'Syne', sans-serif;
       font-weight: 700;
-      font-size: 14px;
-      color: #fff;
-      margin-bottom: 3px;
-    }
-
-    .feature-desc {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.6;
-    }
-
-    /* PERÍCIAS */
-    #pericias { position: relative; }
-
-    #pericias::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 60% 50% at 80% 50%, rgba(0,224,168,0.04) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .pericias-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 24px;
-      margin-bottom: 52px;
-      flex-wrap: wrap;
-    }
-
-    .pericias-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-
-    .pericia-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px;
-      transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.4,0,0.2,1), box-shadow 0.25s ease;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .pericia-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 1px;
-      background: linear-gradient(to right, transparent, var(--accent), transparent);
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-
-    .pericia-card:hover {
-      border-color: rgba(0,224,168,0.22);
-      transform: translateY(-4px);
-      box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 0 0 1px rgba(0,224,168,0.08);
-    }
-
-    .pericia-card:hover::before { opacity: 1; }
-
-    .pericia-num {
-      font-family: 'Space Mono', monospace;
-      font-size: 10px;
       letter-spacing: 0.18em;
-      color: var(--accent);
-      opacity: 0.6;
-      margin-bottom: 16px;
-    }
-
-    .pericia-icon {
-      width: 44px; height: 44px;
-      border-radius: 10px;
-      background: var(--accent-dim);
-      border: 1px solid rgba(0,224,168,0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
-      margin-bottom: 18px;
-    }
-
-    .pericia-title {
-      font-family: 'Syne', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      color: #fff;
-      margin-bottom: 10px;
-      line-height: 1.3;
-    }
-
-    .pericia-desc {
-      font-size: 13px;
-      line-height: 1.7;
-      color: var(--text-muted);
-    }
-
-    .pericia-tag {
-      display: inline-block;
-      margin-top: 18px;
-      font-family: 'Space Mono', monospace;
-      font-size: 9px;
-      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-dim);
-      border: 1px solid rgba(0,224,168,0.14);
-      padding: 4px 10px;
-      border-radius: 4px;
+      color: #5ed29c;
     }
 
-    /* INVESTIGAÇÃO */
-    #investigacao {
-      background: var(--surface);
-      position: relative;
+    .card-glass {
+      border: 1px solid rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.02);
+      transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+    }
+    .card-glass:hover {
+      border-color: rgba(94,210,156,0.28);
+      background: rgba(94,210,156,0.03);
+      transform: translateY(-2px);
     }
 
-    .investigacao-header {
-      text-align: center;
-      margin-bottom: 64px;
+    .divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(94,210,156,0.2), transparent); margin: 0 40px; }
+
+    .research-card {
+      border-left: 2px solid rgba(94,210,156,0.35);
+      background: rgba(255,255,255,0.015);
+      transition: border-left-color 0.3s ease;
     }
+    .research-card:hover { border-left-color: #5ed29c; }
 
-    .investigacao-header .section-label {
-      justify-content: center;
+    .news-card {
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.015);
+      transition: border-color 0.3s ease, transform 0.3s ease;
     }
+    .news-card:hover { border-color: rgba(94,210,156,0.22); transform: translateY(-2px); }
 
-    .investigacao-header .section-label::before { display: none; }
-
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 24px;
-    }
-
-    .step-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 28px 24px;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .step-card:hover {
-      border-color: rgba(0,224,168,0.2);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
-    }
-
-    .step-num {
-      font-family: 'Space Mono', monospace;
-      font-size: 11px;
-      letter-spacing: 0.2em;
-      color: var(--accent);
-      margin-bottom: 20px;
-    }
-
-    .step-title {
-      font-family: 'Syne', sans-serif;
-      font-weight: 700;
-      font-size: 17px;
-      color: #fff;
-      margin-bottom: 10px;
-    }
-
-    .step-desc {
-      font-size: 13px;
-      line-height: 1.7;
-      color: var(--text-muted);
-    }
-
-    /* NOTÍCIAS */
-    #noticias { position: relative; }
-
-    .noticias-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 24px;
-      margin-bottom: 48px;
-      flex-wrap: wrap;
-    }
-
-    .noticias-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-    }
-
-    .noticia-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
-      transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.4,0,0.2,1);
-    }
-
-    .noticia-card:hover {
-      border-color: rgba(0,224,168,0.2);
-      transform: translateY(-4px);
-    }
-
-    .noticia-img-wrap {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .noticia-img-wrap::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(to bottom, transparent 40%, rgba(7,9,15,0.6) 100%);
-    }
-
-    .noticia-img {
+    .form-field {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: white;
       width: 100%;
-      aspect-ratio: 16/9;
-      object-fit: cover;
-      opacity: 0.55;
-      display: block;
-      transition: opacity 0.25s ease;
-      background: var(--surface-2);
-    }
-
-    .noticia-card:hover .noticia-img { opacity: 0.7; }
-
-    .noticia-body { padding: 22px; }
-
-    .noticia-meta {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .noticia-cat {
-      font-family: 'Space Mono', monospace;
-      font-size: 9px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent);
-      background: var(--accent-dim);
-      border: 1px solid rgba(0,224,168,0.14);
-      padding: 3px 9px;
-      border-radius: 4px;
-    }
-
-    .noticia-date {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .noticia-title {
-      font-family: 'Syne', sans-serif;
-      font-weight: 700;
-      font-size: 16px;
-      color: #fff;
-      line-height: 1.35;
-      margin-bottom: 10px;
-    }
-
-    .noticia-excerpt {
-      font-size: 13px;
-      line-height: 1.7;
-      color: var(--text-muted);
-    }
-
-    .noticia-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 16px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-      transition: gap 0.2s ease;
-    }
-
-    .noticia-card:hover .noticia-link { gap: 10px; }
-
-    /* SOBRE NÓS */
-    #sobre {
-      background: var(--surface);
-      position: relative;
-      overflow: hidden;
-    }
-
-    #sobre::before {
-      content: '';
-      position: absolute;
-      bottom: 0; left: 0;
-      width: 50%; height: 50%;
-      background: radial-gradient(ellipse at 0% 100%, rgba(0,224,168,0.06) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .sobre-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: clamp(40px, 6vw, 80px);
-      align-items: start;
-    }
-
-    .sobre-mission {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--accent);
-      border-radius: 0 10px 10px 0;
-      padding: 28px;
-      margin-top: 28px;
-      font-style: italic;
-      font-size: 15px;
-      line-height: 1.8;
-      color: rgba(221,227,240,0.75);
-    }
-
-    .sobre-values {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-top: 28px;
-    }
-
-    .value-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 14px;
-      color: var(--text);
-    }
-
-    .value-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .team-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .team-card {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 18px;
-      transition: border-color 0.22s ease;
-    }
-
-    .team-card:hover { border-color: rgba(0,224,168,0.2); }
-
-    .team-avatar {
-      width: 54px; height: 54px;
-      border-radius: 10px;
-      object-fit: cover;
-      flex-shrink: 0;
-      background: var(--surface-3);
-      border: 1px solid var(--border-2);
-    }
-
-    .team-name {
-      font-family: 'Syne', sans-serif;
-      font-weight: 700;
-      font-size: 15px;
-      color: #fff;
-    }
-
-    .team-role {
-      font-size: 12px;
-      color: var(--accent);
-      margin-top: 2px;
-    }
-
-    .team-bio {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 5px;
-      line-height: 1.6;
-    }
-
-    .certs-row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 32px;
-    }
-
-    .cert-badge {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-family: 'Space Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      color: var(--text-muted);
-      transition: border-color 0.22s ease, color 0.22s ease;
-    }
-
-    .cert-badge:hover { border-color: rgba(0,224,168,0.2); color: var(--text); }
-    .cert-badge svg { color: var(--accent); }
-
-    /* CONTACTOS */
-    #contactos { position: relative; }
-
-    #contactos::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(ellipse 50% 60% at 80% 40%, rgba(0,224,168,0.05) 0%, transparent 70%);
-      pointer-events: none;
-    }
-
-    .contactos-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.4fr;
-      gap: clamp(40px, 6vw, 80px);
-      align-items: start;
-    }
-
-    .contact-info-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 32px;
-    }
-
-    .contact-info-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 14px;
-      padding: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      transition: border-color 0.22s ease;
-    }
-
-    .contact-info-item:hover { border-color: rgba(0,224,168,0.2); }
-
-    .contact-info-icon {
-      width: 36px; height: 36px;
-      border-radius: 8px;
-      background: var(--accent-dim);
-      border: 1px solid rgba(0,224,168,0.14);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--accent);
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    .contact-info-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-    }
-
-    .contact-info-value {
+      padding: 12px 16px;
       font-size: 14px;
-      color: var(--text);
-      line-height: 1.6;
+      font-family: 'Inter', sans-serif;
+      transition: border-color 0.25s ease;
+    }
+    .form-field:focus { outline: none; border-color: rgba(94,210,156,0.5); }
+    .form-field::placeholder { color: rgba(255,255,255,0.28); }
+    .form-field option { background: #0d1a16; }
+
+    ::-webkit-scrollbar { width: 3px; }
+    ::-webkit-scrollbar-track { background: #070b0a; }
+    ::-webkit-scrollbar-thumb { background: rgba(94,210,156,0.3); border-radius: 2px; }
+
+    #mobile-menu { transition: opacity 0.3s ease, visibility 0.3s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-content > * { animation: fadeUp 0.7s ease both; }
+    .hero-content > *:nth-child(1) { animation-delay: 0.1s; }
+    .hero-content > *:nth-child(2) { animation-delay: 0.2s; }
+    .hero-content > *:nth-child(3) { animation-delay: 0.35s; }
+    .hero-content > *:nth-child(4) { animation-delay: 0.5s; }
+    .hero-content > *:nth-child(5) { animation-delay: 0.65s; }
+
+    /* Responsive grids */
+    .grid-2col { display: grid; grid-template-columns: 1fr; gap: 48px; }
+    .grid-3col { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-4col { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; }
+    .flex-row-header { display: flex; flex-direction: column; gap: 16px; }
+    .flex-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (min-width: 1024px) {
+      #footer-inner { flex-direction: row; align-items: center; justify-content: space-between; }
     }
 
-    .contact-form {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 36px;
+    @media (min-width: 768px) {
+      .grid-3col { grid-template-columns: repeat(2, 1fr); }
     }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin-bottom: 16px;
-    }
-
-    .form-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .form-input, .form-textarea, .form-select {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 14px;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-      width: 100%;
-      -webkit-appearance: none;
-    }
-
-    .form-input::placeholder, .form-textarea::placeholder {
-      color: rgba(221,227,240,0.25);
-    }
-
-    .form-input:focus, .form-textarea:focus, .form-select:focus {
-      border-color: rgba(0,224,168,0.35);
-      box-shadow: 0 0 0 3px rgba(0,224,168,0.07);
-    }
-
-    .form-textarea { resize: vertical; min-height: 100px; }
-    .form-select option { background: var(--surface-2); }
-
-    .submit-btn {
-      width: 100%;
-      justify-content: center;
-      padding: 14px;
-      border: none;
-      font-size: 13px;
-    }
-
-    /* FOOTER */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 40px clamp(20px, 7vw, 96px);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-
-    .footer-copy {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .footer-links {
-      display: flex;
-      gap: 24px;
-    }
-
-    .footer-links a {
-      font-size: 13px;
-      color: var(--text-muted);
-      text-decoration: none;
-      transition: color 0.18s ease;
-    }
-
-    .footer-links a:hover { color: var(--accent); }
-
-    /* RESPONSIVE */
-    @media (max-width: 1024px) {
-      .pericias-grid { grid-template-columns: repeat(2, 1fr); }
-      .steps-grid { grid-template-columns: repeat(2, 1fr); }
-      .hero-stats { display: none; }
-    }
-
-    @media (max-width: 768px) {
-      .nav-links, .nav-cta-wrap { display: none; }
-      .hamburger { display: flex; }
-      .lab-grid, .sobre-grid, .contactos-grid { grid-template-columns: 1fr; }
-      .pericias-grid { grid-template-columns: 1fr; }
-      .noticias-grid { grid-template-columns: 1fr; }
-      .steps-grid { grid-template-columns: 1fr; }
-      .form-row { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 480px) {
-      .contact-form { padding: 22px; }
+    @media (min-width: 1024px) {
+      .grid-2col { grid-template-columns: 1fr 1fr; gap: 96px; }
+      .grid-3col { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .grid-4col { grid-template-columns: repeat(4, 1fr); gap: 32px; }
+      .flex-row-header { flex-direction: row; align-items: flex-end; justify-content: space-between; }
     }
   </style>
 </head>
 <body>
 
-<!-- ── NAV ───────────────────────────────────────────────────── -->
-<nav id="nav">
-  <a href="#" class="logo">
-    <div class="logo-mark">NC</div>
-    <span class="logo-text">NC<span>Forenses</span></span>
-  </a>
-  <ul class="nav-links">
-    <li><a href="#laboratorio">Laboratório</a></li>
-    <li><a href="#pericias">Perícias</a></li>
-    <li><a href="#investigacao">Investigação</a></li>
-    <li><a href="#noticias">Notícias</a></li>
-    <li><a href="#sobre">Sobre nós</a></li>
-    <li><a href="#contactos">Contactos</a></li>
-  </ul>
-  <div class="nav-cta-wrap">
-    <a href="#contactos" class="btn-primary">
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.22 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.16 6.16l1.28-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-      Solicitar Análise
-    </a>
-  </div>
-  <button class="hamburger" id="hamburger" aria-label="Abrir menu">
-    <span></span><span></span><span></span>
-  </button>
-</nav>
+<!-- ═══════════════════════════════════════════
+     NAVIGATION
+═══════════════════════════════════════════ -->
+<header id="site-nav" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+  <div style="max-width:1280px; margin:0 auto; padding:0 32px;">
+    <div style="display:flex; align-items:center; justify-content:space-between; height:76px;">
 
-<div class="mobile-menu" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Menu de navegação">
-  <button class="mobile-close" id="mobileClose" aria-label="Fechar menu">&times;</button>
-  <a href="#laboratorio" class="mobile-link">Laboratório</a>
-  <a href="#pericias" class="mobile-link">Perícias</a>
-  <a href="#investigacao" class="mobile-link">Investigação</a>
-  <a href="#noticias" class="mobile-link">Notícias</a>
-  <a href="#sobre" class="mobile-link">Sobre nós</a>
-  <a href="#contactos" class="mobile-link">Contactos</a>
+      <a href="#hero" style="display:flex; align-items:center; flex-shrink:0;">
+        <img src="/Logo_NCForenses_Resize.jpg" alt="NC Forenses" style="height:36px; width:auto; filter:brightness(0) invert(1);">
+      </a>
+
+      <nav style="display:none;" id="desktop-nav" class="lg:!flex" style="align-items:center; gap:32px;">
+        <a href="#laboratorio" class="nav-link">LABORATÓRIO</a>
+        <a href="#pericias" class="nav-link">PERÍCIAS</a>
+        <a href="#investigacao" class="nav-link">INVESTIGAÇÃO</a>
+        <a href="#noticias" class="nav-link">NOTÍCIAS</a>
+        <a href="#sobre-nos" class="nav-link">SOBRE NÓS</a>
+        <a href="#contactos" class="nav-link">CONTACTOS</a>
+      </nav>
+
+      <div style="display:flex; align-items:center; gap:16px;">
+        <a href="#contactos" id="nav-cta" class="hidden lg:flex items-center gap-2" style="background:#5ed29c; color:#070b0a; font-weight:700; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; padding:10px 20px; border-radius:100px; text-decoration:none; transition:background 0.25s ease; white-space:nowrap;">
+          Solicitar Análise
+        </a>
+        <button id="hamburger" class="lg:hidden" style="background:none; border:none; cursor:pointer; color:white; display:flex; align-items:center; padding:6px;">
+          <i data-lucide="menu" style="width:22px; height:22px;"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile overlay -->
+<div id="mobile-menu" style="position:fixed; inset:0; z-index:40; background:rgba(7,11,10,0.97); backdrop-filter:blur(20px); visibility:hidden; opacity:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:32px;">
+  <button id="close-menu" style="position:absolute; top:24px; right:28px; background:none; border:none; color:white; cursor:pointer;">
+    <i data-lucide="x" style="width:24px; height:24px;"></i>
+  </button>
+  <a href="#laboratorio" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">LABORATÓRIO</a>
+  <a href="#pericias" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">PERÍCIAS</a>
+  <a href="#investigacao" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">INVESTIGAÇÃO</a>
+  <a href="#noticias" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">NOTÍCIAS</a>
+  <a href="#sobre-nos" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">SOBRE NÓS</a>
+  <a href="#contactos" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">CONTACTOS</a>
+  <a href="#contactos" class="mob-link" style="margin-top:16px; background:#5ed29c; color:#070b0a; font-weight:700; font-size:13px; letter-spacing:0.12em; text-transform:uppercase; padding:14px 36px; border-radius:100px; text-decoration:none;">Solicitar Análise</a>
 </div>
 
-<!-- ── HERO ──────────────────────────────────────────────────── -->
-<section id="hero">
-  <div class="hero-bg-text" aria-hidden="true">FORENSES</div>
-  <div class="hero-radial" aria-hidden="true"></div>
-  <div class="hero-grid" aria-hidden="true"></div>
-  <div class="hero-scan" aria-hidden="true"></div>
 
-  <div class="hero-stats" aria-hidden="true">
-    <div>
-      <div class="hero-stat-num">15<span>+</span></div>
-      <div class="hero-stat-label">Anos de Experiência</div>
-    </div>
-    <div class="hero-stat-line"></div>
-    <div>
-      <div class="hero-stat-num">3<span>k</span></div>
-      <div class="hero-stat-label">Análises Realizadas</div>
-    </div>
-    <div class="hero-stat-line"></div>
-    <div>
-      <div class="hero-stat-num">ISO</div>
-      <div class="hero-stat-label">17025 Acreditado</div>
-    </div>
+<!-- ═══════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════ -->
+<section id="hero" style="position:relative; min-height:100vh; display:flex; align-items:center; overflow:hidden;">
+
+  <!-- HLS Video -->
+  <video id="hero-video" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0.6;" playsinline muted autoplay loop></video>
+
+  <!-- Gradient left -->
+  <div style="position:absolute; inset:0; background:linear-gradient(90deg,#070b0a 0%,rgba(7,11,10,0.75) 45%,transparent 100%); pointer-events:none;"></div>
+  <!-- Gradient bottom -->
+  <div style="position:absolute; inset:0; background:linear-gradient(0deg,#070b0a 0%,rgba(7,11,10,0.35) 28%,transparent 55%); pointer-events:none;"></div>
+  <!-- Gradient top -->
+  <div style="position:absolute; inset:0; background:linear-gradient(180deg,rgba(7,11,10,0.5) 0%,transparent 20%); pointer-events:none;"></div>
+
+  <!-- Grid lines -->
+  <div style="position:absolute; inset:0; pointer-events:none;" class="hidden md:block">
+    <div style="position:absolute; top:0; bottom:0; left:25%; width:1px; background:rgba(255,255,255,0.09);"></div>
+    <div style="position:absolute; top:0; bottom:0; left:50%; width:1px; background:rgba(255,255,255,0.09);"></div>
+    <div style="position:absolute; top:0; bottom:0; left:75%; width:1px; background:rgba(255,255,255,0.09);"></div>
   </div>
 
-  <div class="hero-badge">
-    <div class="hero-badge-dot" aria-hidden="true"></div>
-    Laboratório acreditado · Portugal
-  </div>
+  <!-- Central SVG glow -->
+  <svg style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <filter id="gf"><feGaussianBlur stdDeviation="25"/></filter>
+    </defs>
+    <ellipse cx="55%" cy="18%" rx="42%" ry="9%" fill="rgba(25,75,55,0.5)" filter="url(#gf)"/>
+  </svg>
 
-  <h1 class="hero-h1">
-    A verdade<br/>
-    revelada<br/>
-    pela <em>ciência</em>
-  </h1>
+  <!-- Hero content -->
+  <div style="position:relative; z-index:10; max-width:1280px; margin:0 auto; padding:112px 32px 80px; width:100%;">
+    <div class="hero-content">
 
-  <p class="hero-desc">
-    Laboratório forense de referência em Portugal. Análises rigorosas,
-    resultados fiáveis e perícias certificadas ao serviço da justiça.
-  </p>
-
-  <div class="hero-ctas">
-    <a href="#pericias" class="btn-primary">
-      Ver Perícias
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
-    <a href="#laboratorio" class="btn-outline">Conhecer o Laboratório</a>
-  </div>
-</section>
-
-<!-- ── LABORATÓRIO ───────────────────────────────────────────── -->
-<section id="laboratorio" class="section">
-  <div class="lab-grid">
-    <div class="reveal">
-      <div class="section-label">01 — Laboratório</div>
-      <h2 class="section-title">Infraestrutura<br/>de última geração</h2>
-      <p class="section-sub">
-        O nosso laboratório dispõe de equipamentos de ponta e protocolos rigorosos
-        para garantir a máxima precisão em cada análise forense realizada.
-      </p>
-      <ul class="features-list">
-        <li class="feature-item">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-          </div>
-          <div>
-            <div class="feature-title">Acreditação ISO 17025</div>
-            <div class="feature-desc">Laboratório acreditado pelo IPAC, garantindo conformidade com os mais elevados padrões internacionais de qualidade.</div>
-          </div>
-        </li>
-        <li class="feature-item">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 00-2 2v4m6-6h10a2 2 0 012 2v4M9 3v18m0 0h10a2 2 0 002-2V9M9 21H5a2 2 0 01-2-2V9m0 0h18"/></svg>
-          </div>
-          <div>
-            <div class="feature-title">Cadeia de Custódia Rigorosa</div>
-            <div class="feature-desc">Rastreabilidade total das amostras desde a recolha até ao relatório final, assegurando a integridade das provas.</div>
-          </div>
-        </li>
-        <li class="feature-item">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          </div>
-          <div>
-            <div class="feature-title">Relatórios Digitais Seguros</div>
-            <div class="feature-desc">Documentação técnica com assinatura digital qualificada, aceite em processos judiciais nacionais e internacionais.</div>
-          </div>
-        </li>
-      </ul>
-    </div>
-
-    <div class="lab-visual reveal reveal-delay-2">
-      <img src="https://placehold.co/640x480/0c0f18/00e0a8?text=+&font=mono" alt="Interior do Laboratório NC Forenses"/>
-      <div class="lab-visual-overlay" aria-hidden="true"></div>
-      <div class="lab-corner tl" aria-hidden="true"></div>
-      <div class="lab-corner tr" aria-hidden="true"></div>
-      <div class="lab-corner bl" aria-hidden="true"></div>
-      <div class="lab-corner br" aria-hidden="true"></div>
-      <div class="lab-scan" aria-hidden="true"></div>
-      <div class="lab-caption" aria-hidden="true">NCF-LAB-001 // ACESSO RESTRITO // ISO 17025</div>
-    </div>
-  </div>
-</section>
-
-<!-- ── PERÍCIAS ──────────────────────────────────────────────── -->
-<section id="pericias" class="section">
-  <div class="pericias-header">
-    <div>
-      <div class="section-label reveal">02 — Perícias</div>
-      <h2 class="section-title reveal">Áreas de especialização<br/>forense</h2>
-    </div>
-    <p class="section-sub reveal" style="max-width:320px; margin-top:0;">
-      Cobrimos todas as vertentes da ciência forense com metodologias validadas e equipas especializadas.
-    </p>
-  </div>
-
-  <div class="pericias-grid">
-    <div class="pericia-card reveal reveal-delay-1">
-      <div class="pericia-num">NCF — 01</div>
-      <div class="pericia-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      <!-- Liquid Glass Card -->
+      <div class="liquid-glass" style="width:200px; height:200px; padding:20px; transform:translateY(-50px); margin-bottom:0;">
+        <div style="font-size:14px; font-family:'Plus Jakarta Sans',sans-serif; color:rgba(255,255,255,0.38); letter-spacing:0.1em; margin-bottom:12px;">[ 2026 ]</div>
+        <h3 style="font-size:18px; line-height:1.4; color:white; font-weight:500; font-family:'Inter',sans-serif; margin-bottom:10px;">
+          Laboratório <em style="font-family:'Instrument Serif',serif; font-style:italic; color:#5ed29c;">forense</em> de referência em Portugal
+        </h3>
+        <p style="font-size:11px; color:rgba(255,255,255,0.45); line-height:1.6;">Perícias com metodologias de reconhecimento europeu.</p>
       </div>
-      <div class="pericia-title">ADN e Genética Forense</div>
-      <div class="pericia-desc">Análise de perfis genéticos, identificação de indivíduos e testes de parentesco com rigor científico e validade judicial.</div>
-      <span class="pericia-tag">Biologia Molecular</span>
-    </div>
 
-    <div class="pericia-card reveal reveal-delay-2">
-      <div class="pericia-num">NCF — 02</div>
-      <div class="pericia-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3l-6 18"/><path d="M3 12h18"/><path d="M21 3l-6 18"/></svg>
-      </div>
-      <div class="pericia-title">Análise Toxicológica</div>
-      <div class="pericia-desc">Deteção e quantificação de substâncias tóxicas, drogas e medicamentos em amostras biológicas e não biológicas.</div>
-      <span class="pericia-tag">Química Analítica</span>
-    </div>
-
-    <div class="pericia-card reveal reveal-delay-3">
-      <div class="pericia-num">NCF — 03</div>
-      <div class="pericia-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-      </div>
-      <div class="pericia-title">Documentoscopia</div>
-      <div class="pericia-desc">Análise de autenticidade de documentos, deteção de falsificações, reconhecimento de caligrafia e exame de tintas.</div>
-      <span class="pericia-tag">Documentos &amp; Escrita</span>
-    </div>
-
-    <div class="pericia-card reveal reveal-delay-4">
-      <div class="pericia-num">NCF — 04</div>
-      <div class="pericia-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      </div>
-      <div class="pericia-title">Balística Forense</div>
-      <div class="pericia-desc">Análise de projéteis, armas de fogo e resíduos de disparo. Identificação de trajetórias e comparação de marcas de percussão.</div>
-      <span class="pericia-tag">Armamento &amp; Munições</span>
-    </div>
-
-    <div class="pericia-card reveal reveal-delay-5">
-      <div class="pericia-num">NCF — 05</div>
-      <div class="pericia-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-      </div>
-      <div class="pericia-title">Informática Forense</div>
-      <div class="pericia-desc">Recuperação e análise de dados digitais, investigação de crimes informáticos, análise de metadados e rastros digitais.</div>
-      <span class="pericia-tag">Cibernética &amp; Digital</span>
-    </div>
-
-    <div class="pericia-card reveal reveal-delay-6">
-      <div class="pericia-num">NCF — 06</div>
-      <div class="pericia-icon" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-      </div>
-      <div class="pericia-title">Serologia Forense</div>
-      <div class="pericia-desc">Identificação e análise de fluidos biológicos em locais de crime, tipagem sanguínea e determinação de padrões de manchas.</div>
-      <span class="pericia-tag">Fluidos Biológicos</span>
-    </div>
-  </div>
-</section>
-
-<!-- ── INVESTIGAÇÃO ──────────────────────────────────────────── -->
-<section id="investigacao" class="section">
-  <div class="investigacao-header reveal">
-    <div class="section-label">03 — Investigação</div>
-    <h2 class="section-title" style="text-align:center;">Metodologia<br/>de análise forense</h2>
-    <p class="section-sub" style="text-align:center; max-width:480px; margin:14px auto 0;">
-      Um processo rigoroso e documentado em cada etapa, garantindo resultados fiáveis e admissíveis em tribunal.
-    </p>
-  </div>
-
-  <div class="steps-grid">
-    <div class="step-card reveal reveal-delay-1">
-      <div class="step-num">// PASSO 01</div>
-      <div class="step-title">Receção e Triagem</div>
-      <div class="step-desc">Receção formal das amostras com registo detalhado e avaliação do estado de conservação. Abertura de expediente e atribuição de código único de rastreabilidade.</div>
-    </div>
-    <div class="step-card reveal reveal-delay-2">
-      <div class="step-num">// PASSO 02</div>
-      <div class="step-title">Análise Laboratorial</div>
-      <div class="step-desc">Aplicação dos protocolos validados por técnicos especializados. Uso de equipamentos calibrados e reagentes certificados para máxima precisão analítica.</div>
-    </div>
-    <div class="step-card reveal reveal-delay-3">
-      <div class="step-num">// PASSO 03</div>
-      <div class="step-title">Validação de Resultados</div>
-      <div class="step-desc">Revisão e validação técnica independente de todos os resultados. Controlo de qualidade interno e comparação com padrões de referência internacionais.</div>
-    </div>
-    <div class="step-card reveal reveal-delay-4">
-      <div class="step-num">// PASSO 04</div>
-      <div class="step-title">Relatório Técnico</div>
-      <div class="step-desc">Elaboração de relatório pericial detalhado, com linguagem técnica fundamentada, assinado digitalmente e apto para apresentação em tribunal.</div>
-    </div>
-  </div>
-</section>
-
-<!-- ── NOTÍCIAS ──────────────────────────────────────────────── -->
-<section id="noticias" class="section" style="background: var(--surface);">
-  <div class="noticias-header">
-    <div>
-      <div class="section-label reveal">04 — Notícias</div>
-      <h2 class="section-title reveal">Últimas novidades<br/>e artigos</h2>
-    </div>
-    <a href="#" class="btn-outline reveal">Ver Todas as Notícias</a>
-  </div>
-
-  <div class="noticias-grid">
-    <article class="noticia-card reveal reveal-delay-1">
-      <div class="noticia-img-wrap">
-        <img class="noticia-img" src="https://placehold.co/600x338/0c0f18/1a2030?text=+&font=mono" alt="Nova técnica de sequenciação de ADN"/>
-      </div>
-      <div class="noticia-body">
-        <div class="noticia-meta">
-          <span class="noticia-cat">ADN Forense</span>
-          <span class="noticia-date">14 Mai 2026</span>
-        </div>
-        <h3 class="noticia-title">Nova técnica de sequenciação de ADN reduz tempo de análise em 60%</h3>
-        <p class="noticia-excerpt">A implementação de sequenciação de nova geração (NGS) no nosso laboratório permite identificações mais rápidas e precisas em casos urgentes.</p>
-        <a href="#" class="noticia-link">
-          Ler mais
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </article>
-
-    <article class="noticia-card reveal reveal-delay-2">
-      <div class="noticia-img-wrap">
-        <img class="noticia-img" src="https://placehold.co/600x338/0c0f18/1a2030?text=+&font=mono" alt="Renovação da acreditação ISO 17025"/>
-      </div>
-      <div class="noticia-body">
-        <div class="noticia-meta">
-          <span class="noticia-cat">Acreditação</span>
-          <span class="noticia-date">02 Abr 2026</span>
-        </div>
-        <h3 class="noticia-title">NC Forenses renova acreditação ISO 17025 com distinção máxima</h3>
-        <p class="noticia-excerpt">O IPAC reconhece novamente a excelência do nosso sistema de gestão da qualidade, reforçando a confiança das entidades judiciais nos nossos relatórios.</p>
-        <a href="#" class="noticia-link">
-          Ler mais
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </article>
-
-    <article class="noticia-card reveal reveal-delay-3">
-      <div class="noticia-img-wrap">
-        <img class="noticia-img" src="https://placehold.co/600x338/0c0f18/1a2030?text=+&font=mono" alt="Congresso Internacional de Ciências Forenses"/>
-      </div>
-      <div class="noticia-body">
-        <div class="noticia-meta">
-          <span class="noticia-cat">Evento</span>
-          <span class="noticia-date">18 Mar 2026</span>
-        </div>
-        <h3 class="noticia-title">Participação no Congresso Internacional de Ciências Forenses 2026</h3>
-        <p class="noticia-excerpt">A nossa equipa apresentou três estudos de caso inovadores no maior congresso de ciências forenses da Península Ibérica, realizado no Porto.</p>
-        <a href="#" class="noticia-link">
-          Ler mais
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </a>
-      </div>
-    </article>
-  </div>
-</section>
-
-<!-- ── SOBRE NÓS ──────────────────────────────────────────────── -->
-<section id="sobre" class="section">
-  <div class="sobre-grid">
-    <div>
-      <div class="section-label reveal">05 — Sobre nós</div>
-      <h2 class="section-title reveal">Ciência ao serviço<br/>da justiça</h2>
-      <blockquote class="sobre-mission reveal">
-        "A NC Forenses nasceu com uma missão clara: trazer rigor científico absoluto à investigação criminal, oferecendo às autoridades e tribunais as ferramentas analíticas mais avançadas disponíveis."
-      </blockquote>
-      <div class="sobre-values reveal">
-        <div class="value-item"><div class="value-dot" aria-hidden="true"></div>Rigor científico e independência técnica</div>
-        <div class="value-item"><div class="value-dot" aria-hidden="true"></div>Confidencialidade e ética profissional</div>
-        <div class="value-item"><div class="value-dot" aria-hidden="true"></div>Inovação metodológica contínua</div>
-        <div class="value-item"><div class="value-dot" aria-hidden="true"></div>Conformidade com normas internacionais</div>
-        <div class="value-item"><div class="value-dot" aria-hidden="true"></div>Respostas rápidas em situações de urgência</div>
-      </div>
-      <div class="certs-row reveal">
-        <div class="cert-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          ISO 17025
-        </div>
-        <div class="cert-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 12l2 2 4-4"/></svg>
-          IPAC
-        </div>
-        <div class="cert-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M9 12l2 2 4-4"/></svg>
-          ENFSI
-        </div>
-        <div class="cert-badge">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
-          SWGMAT
-        </div>
-      </div>
-    </div>
-
-    <div class="team-grid reveal reveal-delay-2">
-      <div class="team-card">
-        <img class="team-avatar" src="https://placehold.co/108x108/131826/00e0a8?text=NC&font=mono" alt="Dr. Nuno Costa"/>
-        <div>
-          <div class="team-name">Dr. Nuno Costa</div>
-          <div class="team-role">Diretor Técnico &amp; Fundador</div>
-          <div class="team-bio">Doutorado em Biologia Forense pela Universidade do Porto. 20+ anos de experiência em perícias criminais.</div>
-        </div>
-      </div>
-      <div class="team-card">
-        <img class="team-avatar" src="https://placehold.co/108x108/131826/00e0a8?text=AS&font=mono" alt="Dra. Ana Silva"/>
-        <div>
-          <div class="team-name">Dra. Ana Silva</div>
-          <div class="team-role">Perita em Toxicologia</div>
-          <div class="team-bio">Especialista em análise toxicológica forense. Perita nomeada junto de vários tribunais nacionais.</div>
-        </div>
-      </div>
-      <div class="team-card">
-        <img class="team-avatar" src="https://placehold.co/108x108/131826/00e0a8?text=MR&font=mono" alt="Dr. Miguel Ribeiro"/>
-        <div>
-          <div class="team-name">Dr. Miguel Ribeiro</div>
-          <div class="team-role">Perito em Informática Forense</div>
-          <div class="team-bio">Especialista em cibercrime e recuperação de evidências digitais. Membro da ENFSI Digital Evidence WG.</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ── CONTACTOS ─────────────────────────────────────────────── -->
-<section id="contactos" class="section" style="background: var(--surface);">
-  <div class="contactos-grid">
-    <div>
-      <div class="section-label reveal">06 — Contactos</div>
-      <h2 class="section-title reveal">Fale connosco</h2>
-      <p class="section-sub reveal" style="max-width:340px;">
-        Para solicitações de análise, informações ou emergências forenses, estamos disponíveis 24 horas por dia.
+      <!-- Eyebrow -->
+      <p style="font-family:'Plus Jakarta Sans',sans-serif; font-size:11px; font-weight:700; color:#5ed29c; letter-spacing:0.18em; text-transform:uppercase; margin-bottom:18px;">
+        Ciência ao serviço da justiça.
       </p>
 
-      <div class="contact-info-list">
-        <div class="contact-info-item reveal reveal-delay-1">
-          <div class="contact-info-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
-          </div>
-          <div>
-            <div class="contact-info-label">Morada</div>
-            <div class="contact-info-value">Rua da Ciência Forense, 47<br/>4150-180 Porto, Portugal</div>
+      <!-- Headline -->
+      <h1 style="font-family:'Inter',sans-serif; font-weight:900; font-size:clamp(40px,7vw,72px); line-height:1.02; letter-spacing:-0.02em; text-transform:uppercase; max-width:680px; margin-bottom:24px;">
+        A VERDADE REVELADA<br>PELA CIÊNCIA<span style="color:#5ed29c;">.</span>
+      </h1>
+
+      <!-- Description -->
+      <p style="font-family:'Inter',sans-serif; font-size:14px; color:rgba(255,255,255,0.7); max-width:512px; line-height:1.75; margin-bottom:36px;">
+        Análises rigorosas, resultados fiáveis e perícias certificadas ao serviço da justiça — com metodologias de reconhecimento europeu e tecnologia de vanguarda.
+      </p>
+
+      <!-- CTAs -->
+      <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+        <a href="#pericias" style="display:inline-flex; align-items:center; gap:8px; background:#5ed29c; color:#070b0a; font-weight:700; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; padding:13px 26px; border-radius:100px; text-decoration:none; transition:background 0.25s ease;">
+          ver perícias <i data-lucide="arrow-right" style="width:15px;height:15px;"></i>
+        </a>
+        <a href="#contactos" style="display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(255,255,255,0.2); color:white; font-weight:600; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; padding:13px 26px; border-radius:100px; text-decoration:none; transition:border-color 0.25s ease, color 0.25s ease;"
+           onmouseover="this.style.borderColor='rgba(94,210,156,0.6)';this.style.color='#5ed29c';"
+           onmouseout="this.style.borderColor='rgba(255,255,255,0.2)';this.style.color='white';">
+          Solicitar Análise
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll indicator -->
+  <div style="position:absolute; bottom:32px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; opacity:0.35;">
+    <span style="font-size:10px; letter-spacing:0.18em; font-family:'Plus Jakarta Sans',sans-serif; text-transform:uppercase;">Scroll</span>
+    <div style="width:1px; height:36px; background:linear-gradient(to bottom, white, transparent);"></div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     LABORATÓRIO
+═══════════════════════════════════════════ -->
+<section id="laboratorio" style="padding:96px 0; position:relative; overflow:hidden;">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 80% 50%, rgba(94,210,156,0.04) 0%, transparent 60%); pointer-events:none;"></div>
+  <div style="max-width:1280px; margin:0 auto; padding:0 32px; position:relative;">
+
+    <div class="grid-2col">
+
+      <!-- Left -->
+      <div>
+        <span class="section-tag" style="display:block; margin-bottom:16px;">Laboratório</span>
+        <h2 style="font-family:'Inter',sans-serif; font-weight:900; font-size:clamp(30px,4vw,50px); line-height:1.08; letter-spacing:-0.02em; margin-bottom:24px;">
+          Equipamento de<br>
+          <em style="font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; color:#5ed29c;">vanguarda</em><br>ao serviço da verdade
+        </h2>
+        <p style="font-size:15px; color:rgba(255,255,255,0.62); line-height:1.8; margin-bottom:18px;">
+          Uma equipa multidisciplinar de profissionais qualificados com vasta experiência em ciências forenses, suportada por equipamento laboratorial especializado.
+        </p>
+        <p style="font-size:15px; color:rgba(255,255,255,0.62); line-height:1.8; margin-bottom:32px;">
+          Todos os exames são realizados de forma colegial por 2 a 3 peritos independentes, com metodologias de reconhecimento internacional e participação regular em exercícios colaborativos e testes de proficiência.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <span style="padding:6px 14px; font-size:11px; font-weight:700; letter-spacing:0.08em; border:1px solid rgba(94,210,156,0.3); color:#5ed29c; border-radius:100px;">ENFSI-ENFHEX</span>
+          <span style="padding:6px 14px; font-size:11px; font-weight:700; letter-spacing:0.08em; border:1px solid rgba(94,210,156,0.3); color:#5ed29c; border-radius:100px;">IGS</span>
+          <span style="padding:6px 14px; font-size:11px; font-weight:700; letter-spacing:0.08em; border:1px solid rgba(94,210,156,0.3); color:#5ed29c; border-radius:100px;">SIPDO</span>
+        </div>
+      </div>
+
+      <!-- Right: Equipment -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="card-glass" style="border-radius:14px; padding:18px 20px;">
+          <div style="display:flex; align-items:flex-start; gap:14px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <i data-lucide="scan-eye" style="width:16px;height:16px;color:#5ed29c;"></i>
+            </div>
+            <div>
+              <h4 style="font-size:13px; font-weight:700; color:white; margin-bottom:4px;">Vídeo Comparador Espetral</h4>
+              <p style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.65;">Análise espetral de tintas e documentos com luz UV, IR e visível. Deteção de falsificações e alterações.</p>
+            </div>
           </div>
         </div>
-        <div class="contact-info-item reveal reveal-delay-2">
-          <div class="contact-info-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8 19.79 19.79 0 01.22 2.18 2 2 0 012.18 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.16 6.16l1.28-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-          </div>
-          <div>
-            <div class="contact-info-label">Telefone</div>
-            <div class="contact-info-value">+351 222 000 000<br/>+351 910 000 000 (Urgências 24h)</div>
-          </div>
-        </div>
-        <div class="contact-info-item reveal reveal-delay-3">
-          <div class="contact-info-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-          </div>
-          <div>
-            <div class="contact-info-label">Email</div>
-            <div class="contact-info-value">geral@ncforenses.pt<br/>pericias@ncforenses.pt</div>
+        <div class="card-glass" style="border-radius:14px; padding:18px 20px;">
+          <div style="display:flex; align-items:flex-start; gap:14px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <i data-lucide="zap" style="width:16px;height:16px;color:#5ed29c;"></i>
+            </div>
+            <div>
+              <h4 style="font-size:13px; font-weight:700; color:white; margin-bottom:4px;">ESDA — Deteção Eletrostática</h4>
+              <p style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.65;">Aparelho para deteção e leitura de marcas de escrita impressas invisivelmente em documentos.</p>
+            </div>
           </div>
         </div>
-        <div class="contact-info-item reveal reveal-delay-4">
-          <div class="contact-info-icon" aria-hidden="true">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        <div class="card-glass" style="border-radius:14px; padding:18px 20px;">
+          <div style="display:flex; align-items:flex-start; gap:14px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <i data-lucide="microscope" style="width:16px;height:16px;color:#5ed29c;"></i>
+            </div>
+            <div>
+              <h4 style="font-size:13px; font-weight:700; color:white; margin-bottom:4px;">Microscopia de Alta Resolução</h4>
+              <p style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.65;">Microscópio estereoscópico, metalográfico e outros instrumentos de ampliação especializados.</p>
+            </div>
           </div>
-          <div>
-            <div class="contact-info-label">Horário</div>
-            <div class="contact-info-value">Seg — Sex: 08h30 — 18h00<br/>Urgências: 24h / 7 dias</div>
+        </div>
+        <div class="card-glass" style="border-radius:14px; padding:18px 20px;">
+          <div style="display:flex; align-items:flex-start; gap:14px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <i data-lucide="image" style="width:16px;height:16px;color:#5ed29c;"></i>
+            </div>
+            <div>
+              <h4 style="font-size:13px; font-weight:700; color:white; margin-bottom:4px;">Tratamento de Imagem Forense</h4>
+              <p style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.65;">Software especializado com filtros forenses para análise e processamento de imagem documental.</p>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="contact-form reveal reveal-delay-2">
-      <div class="section-label" style="margin-bottom:24px;">Solicitar Análise Forense</div>
-      <form id="contactForm" novalidate>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="nome">Nome completo</label>
-            <input class="form-input" type="text" id="nome" name="nome" placeholder="Dr. João Silva" autocomplete="name"/>
-          </div>
-          <div class="form-group">
-            <label class="form-label" for="email">Email</label>
-            <input class="form-input" type="email" id="email" name="email" placeholder="email@exemplo.pt" autocomplete="email"/>
+    <!-- Stats -->
+    <div class="grid-4col" style="margin-top:64px; padding-top:48px; border-top:1px solid rgba(255,255,255,0.05);">
+      <div>
+        <div style="font-size:clamp(36px,5vw,52px); font-weight:900; color:#5ed29c; font-family:'Inter',sans-serif; line-height:1; letter-spacing:-0.02em;">+15</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.45); margin-top:8px; line-height:1.5;">Anos de experiência forense</div>
+      </div>
+      <div>
+        <div style="font-size:clamp(36px,5vw,52px); font-weight:900; color:#5ed29c; font-family:'Inter',sans-serif; line-height:1; letter-spacing:-0.02em;">2–3</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.45); margin-top:8px; line-height:1.5;">Peritos por exame colegial</div>
+      </div>
+      <div>
+        <div style="font-size:clamp(36px,5vw,52px); font-weight:900; color:#5ed29c; font-family:'Inter',sans-serif; line-height:1; letter-spacing:-0.02em;">EU</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.45); margin-top:8px; line-height:1.5;">Membro da rede europeia ENFHEX</div>
+      </div>
+      <div>
+        <div style="font-size:clamp(36px,5vw,52px); font-weight:900; color:#5ed29c; font-family:'Inter',sans-serif; line-height:1; letter-spacing:-0.02em;">100%</div>
+        <div style="font-size:12px; color:rgba(255,255,255,0.45); margin-top:8px; line-height:1.5;">Rigor técnico e científico</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════
+     PERÍCIAS
+═══════════════════════════════════════════ -->
+<section id="pericias" style="padding:96px 0; position:relative; overflow:hidden;">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 20% 50%, rgba(94,210,156,0.03) 0%, transparent 55%); pointer-events:none;"></div>
+  <div style="max-width:1280px; margin:0 auto; padding:0 32px; position:relative;">
+
+    <div class="flex-row-header" style="margin-bottom:56px;">
+      <div>
+        <span class="section-tag" style="display:block; margin-bottom:14px;">Áreas de Especialidade</span>
+        <h2 style="font-family:'Inter',sans-serif; font-weight:900; font-size:clamp(30px,4vw,50px); line-height:1.08; letter-spacing:-0.02em; max-width:480px;">
+          Perícias <em style="font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; color:#5ed29c;">especializadas</em><br>em ciências forenses
+        </h2>
+      </div>
+      <a href="#contactos" style="display:inline-flex; align-items:center; gap:8px; background:#5ed29c; color:#070b0a; font-weight:700; font-size:11px; letter-spacing:0.14em; text-transform:uppercase; padding:13px 24px; border-radius:100px; text-decoration:none; white-space:nowrap; align-self:flex-start; transition:background 0.25s ease;"
+         onmouseover="this.style.background='white';" onmouseout="this.style.background='#5ed29c';">
+        Solicitar Análise <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+      </a>
+    </div>
+
+    <!-- Services grid -->
+    <div class="grid-3col">
+
+      <div class="card-glass" style="border-radius:18px; padding:24px;">
+        <div style="width:40px; height:40px; border-radius:12px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:18px;">
+          <i data-lucide="file-text" style="width:18px;height:18px;color:#5ed29c;"></i>
+        </div>
+        <h3 style="font-size:16px; font-weight:700; color:white; margin-bottom:10px;">Documentos</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.7; margin-bottom:16px;">Análise de tintas, deteção de falsificações e alterações, datação de documentos, análise de fotocópias e escrita datilográfica. Cheques, contratos, cartões e outros suportes.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Falsificações</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Datação</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Tintas</span>
+        </div>
+      </div>
+
+      <div class="card-glass" style="border-radius:18px; padding:24px;">
+        <div style="width:40px; height:40px; border-radius:12px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:18px;">
+          <i data-lucide="pen-line" style="width:18px;height:18px;color:#5ed29c;"></i>
+        </div>
+        <h3 style="font-size:16px; font-weight:700; color:white; margin-bottom:10px;">Escrita Manual</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.7; margin-bottom:16px;">Exames de veracidade e autoria de assinaturas e texto manuscrito. Análise de cartas anónimas. Membro ENFHEX com metodologias de reconhecimento europeu.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Assinaturas</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Autoria</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Anónimas</span>
+        </div>
+      </div>
+
+      <div class="card-glass" style="border-radius:18px; padding:24px;">
+        <div style="width:40px; height:40px; border-radius:12px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:18px;">
+          <i data-lucide="cpu" style="width:18px;height:18px;color:#5ed29c;"></i>
+        </div>
+        <h3 style="font-size:16px; font-weight:700; color:white; margin-bottom:10px;">Assinaturas Eletrónicas</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.7; margin-bottom:16px;">Análise pericial de assinaturas eletrónicas biométricas: velocidade, pressão e fluência. Consultoria para implementação de sistemas de assinatura digital.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Biométrico</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Digital</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Pressão</span>
+        </div>
+      </div>
+
+      <div class="card-glass" style="border-radius:18px; padding:24px;">
+        <div style="width:40px; height:40px; border-radius:12px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:18px;">
+          <i data-lucide="monitor" style="width:18px;height:18px;color:#5ed29c;"></i>
+        </div>
+        <h3 style="font-size:16px; font-weight:700; color:white; margin-bottom:10px;">Informáticas</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.7; margin-bottom:16px;">Análise de dispositivos móveis, recuperação de ficheiros, deteção de malware e alterações em documentos digitais (PDF, imagens, vídeos). Consultoria de segurança.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Recuperação</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Malware</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Segurança</span>
+        </div>
+      </div>
+
+      <div class="card-glass" style="border-radius:18px; padding:24px;">
+        <div style="width:40px; height:40px; border-radius:12px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:18px;">
+          <i data-lucide="fingerprint" style="width:18px;height:18px;color:#5ed29c;"></i>
+        </div>
+        <h3 style="font-size:16px; font-weight:700; color:white; margin-bottom:10px;">Impressões Digitais</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.7; margin-bottom:16px;">Lofoscopia forense: datiloscopia (dedos), quiroscopia (palma) e pelmatoscopia (planta do pé). Análise por colaboradores externos especializados.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Lofoscopia</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Datiloscopia</span>
+        </div>
+      </div>
+
+      <div class="card-glass" style="border-radius:18px; padding:24px;">
+        <div style="width:40px; height:40px; border-radius:12px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; margin-bottom:18px;">
+          <i data-lucide="layers" style="width:18px;height:18px;color:#5ed29c;"></i>
+        </div>
+        <h3 style="font-size:16px; font-weight:700; color:white; margin-bottom:10px;">Outros Serviços</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.7; margin-bottom:16px;">Paleografia, traduções e transcrições jurídicas, consultoria forense, formação personalizada em ciências forenses e análise de marcas e contrafação.</p>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Paleografia</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Marcas</span>
+          <span style="padding:3px 10px; font-size:10px; background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.4); border-radius:4px;">Formação</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clients note -->
+    <div style="margin-top:24px; padding:24px 28px; border-radius:16px; background:rgba(94,210,156,0.04); border:1px solid rgba(94,210,156,0.1); display:flex; flex-direction:column; gap:16px;" class="lg:flex-row lg:items-center">
+      <div style="flex:1;">
+        <h4 style="font-size:14px; font-weight:600; color:#5ed29c; margin-bottom:4px;">Quem pode solicitar</h4>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.65;">Tribunais, Ministério Público, entidades públicas e privadas, advogados e particulares. Os exames podem ser realizados em documentos originais ou cópias, em papel, plástico ou outros suportes.</p>
+      </div>
+      <a href="#contactos" style="flex-shrink:0; display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(94,210,156,0.4); color:#5ed29c; font-weight:600; font-size:11px; letter-spacing:0.12em; text-transform:uppercase; padding:11px 22px; border-radius:100px; text-decoration:none; white-space:nowrap; transition:all 0.25s ease; align-self:flex-start;"
+         onmouseover="this.style.background='#5ed29c';this.style.color='#070b0a';" onmouseout="this.style.background='transparent';this.style.color='#5ed29c';">
+        Como Solicitar <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════
+     INVESTIGAÇÃO
+═══════════════════════════════════════════ -->
+<section id="investigacao" style="padding:96px 0; position:relative; overflow:hidden;">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 75% 30%, rgba(94,210,156,0.04) 0%, transparent 55%); pointer-events:none;"></div>
+  <div style="max-width:1280px; margin:0 auto; padding:0 32px; position:relative;">
+
+    <div style="margin-bottom:56px;">
+      <span class="section-tag" style="display:block; margin-bottom:14px;">Investigação Científica</span>
+      <h2 style="font-family:'Inter',sans-serif; font-weight:900; font-size:clamp(30px,4vw,50px); line-height:1.08; letter-spacing:-0.02em; max-width:560px;">
+        Na fronteira do<br><em style="font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; color:#5ed29c;">conhecimento</em> forense
+      </h2>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:12px;">
+
+      <div class="research-card" style="border-radius:0 14px 14px 0; padding:24px 28px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Ativo</span>
+          <span style="font-size:11px; color:rgba(255,255,255,0.35); font-family:'Plus Jakarta Sans',sans-serif;">Escrita Manual &amp; Neurologia</span>
+        </div>
+        <h3 style="font-size:15px; font-weight:700; color:white; margin-bottom:8px;">Alterações de Escrita na Doença de Alzheimer</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.7;">Estudo do efeito da doença de Alzheimer nas características estáticas e dinâmicas de assinaturas em papel e em formato eletrónico biométrico.</p>
+      </div>
+
+      <div class="research-card" style="border-radius:0 14px 14px 0; padding:24px 28px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Publicado</span>
+          <span style="font-size:11px; color:rgba(255,255,255,0.35); font-family:'Plus Jakarta Sans',sans-serif;">Grafonomia · Instituto Chartoularios</span>
+        </div>
+        <h3 style="font-size:15px; font-weight:700; color:white; margin-bottom:8px;">Traços Aéreos na Escrita Manuscrita</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.7;">Análise da individualidade forense dos traços aéreos (<em>in-air trajectories</em>) em parceria com Dr. Michael Pertsinakis. Artigo publicado no <em>Mannheimer Hefte</em>.</p>
+      </div>
+
+      <div class="research-card" style="border-radius:0 14px 14px 0; padding:24px 28px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Internacional</span>
+          <span style="font-size:11px; color:rgba(255,255,255,0.35); font-family:'Plus Jakarta Sans',sans-serif;">ENFSI-ENFHEX · STEFA G8</span>
+        </div>
+        <h3 style="font-size:15px; font-weight:700; color:white; margin-bottom:8px;">Projeto STEFA G8 — Assinaturas Eletrónicas Biométricas</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.7;">Projeto internacional que resultou no Manual de Boas Práticas para Análise de Assinaturas Eletrónicas Biométricas, com 3 artigos no <em>Forensic Science International</em> e <em>Journal of Forensic Sciences</em>.</p>
+      </div>
+
+      <div class="research-card" style="border-radius:0 14px 14px 0; padding:24px 28px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Ativo</span>
+          <span style="font-size:11px; color:rgba(255,255,255,0.35); font-family:'Plus Jakarta Sans',sans-serif;">ISEP · Documentoscopia</span>
+        </div>
+        <h3 style="font-size:15px; font-weight:700; color:white; margin-bottom:8px;">Datação Relativa de Documentos</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.55); line-height:1.7;">Investigação sobre o estudo do cruzamento de traços em documentos, em parceria com o Instituto Superior de Engenharia do Porto.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════
+     NOTÍCIAS
+═══════════════════════════════════════════ -->
+<section id="noticias" style="padding:96px 0; position:relative; overflow:hidden;">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 30% 60%, rgba(94,210,156,0.03) 0%, transparent 55%); pointer-events:none;"></div>
+  <div style="max-width:1280px; margin:0 auto; padding:0 32px; position:relative;">
+
+    <div style="margin-bottom:56px;">
+      <span class="section-tag" style="display:block; margin-bottom:14px;">Notícias</span>
+      <h2 style="font-family:'Inter',sans-serif; font-weight:900; font-size:clamp(30px,4vw,50px); line-height:1.08; letter-spacing:-0.02em;">
+        Eventos &amp; <em style="font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; color:#5ed29c;">publicações</em>
+      </h2>
+    </div>
+
+    <div class="grid-3col">
+
+      <div class="news-card" style="border-radius:16px; padding:22px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Conferência</span>
+          <span style="font-size:11px; color:rgba(255,255,255,0.3);">2021</span>
+        </div>
+        <h4 style="font-size:14px; font-weight:700; color:white; margin-bottom:8px; line-height:1.45;">Conferência ENFHEX 2021</h4>
+        <p style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.7;">Apresentação sobre assinaturas eletrónicas biométricas por Dr.ª Carina Fernandes e Dr. Michael Pertsinakis (Instituto Chartoularios).</p>
+      </div>
+
+      <div class="news-card" style="border-radius:16px; padding:22px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Publicação</span>
+        </div>
+        <h4 style="font-size:14px; font-weight:700; color:white; margin-bottom:8px; line-height:1.45;">Novas Publicações STEFA G8</h4>
+        <p style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.7;">Dois artigos científicos co-autoria Dr.ª Carina Fernandes no <em>Forensic Science International</em> e <em>Journal of Forensic Sciences</em>.</p>
+      </div>
+
+      <div class="news-card" style="border-radius:16px; padding:22px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Publicação</span>
+        </div>
+        <h4 style="font-size:14px; font-weight:700; color:white; margin-bottom:8px; line-height:1.45;">Artigo: Traços Aéreos</h4>
+        <p style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.7;">"In-Air Trajectories: forensic and graphonomical applications" publicado no jornal alemão <em>Mannheimer Hefte</em>.</p>
+      </div>
+
+      <div class="news-card" style="border-radius:16px; padding:22px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Distinção</span>
+          <span style="font-size:11px; color:rgba(255,255,255,0.3);">IGS 2017</span>
+        </div>
+        <h4 style="font-size:14px; font-weight:700; color:white; margin-bottom:8px; line-height:1.45;">Prémio AFDE Bryan Found Research Award</h4>
+        <p style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.7;">Dr.ª Carina Fernandes premiada na 18ª Conferência da International Graphonomics Society (IGS) em Gaeta, Itália.</p>
+      </div>
+
+      <div class="news-card" style="border-radius:16px; padding:22px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Parceria</span>
+        </div>
+        <h4 style="font-size:14px; font-weight:700; color:white; margin-bottom:8px; line-height:1.45;">Parceria com a Ordem dos Advogados</h4>
+        <p style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.7;">NCForenses consolida a sua posição no ecossistema jurídico nacional através de parceria com a Ordem dos Advogados de Portugal.</p>
+      </div>
+
+      <div class="news-card" style="border-radius:16px; padding:22px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Editorial</span>
+        </div>
+        <h4 style="font-size:14px; font-weight:700; color:white; margin-bottom:8px; line-height:1.45;">Board do Journal of Forensic Document Examination</h4>
+        <p style="font-size:12px; color:rgba(255,255,255,0.5); line-height:1.7;">Dr.ª Carina Fernandes integra a equipa editorial do <em>Journal of Forensic Document Examination</em>.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════
+     SOBRE NÓS
+═══════════════════════════════════════════ -->
+<section id="sobre-nos" style="padding:96px 0; position:relative; overflow:hidden;">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 50% 80%, rgba(94,210,156,0.04) 0%, transparent 60%); pointer-events:none;"></div>
+  <div style="max-width:1280px; margin:0 auto; padding:0 32px; position:relative;">
+
+    <div class="grid-2col">
+
+      <!-- Left -->
+      <div>
+        <span class="section-tag" style="display:block; margin-bottom:14px;">Sobre Nós</span>
+        <h2 style="font-family:'Inter',sans-serif; font-weight:900; font-size:clamp(30px,4vw,50px); line-height:1.08; letter-spacing:-0.02em; margin-bottom:28px;">
+          <em style="font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; color:#5ed29c;">Inovação</em> e conhecimento<br>ao serviço da justiça
+        </h2>
+        <p style="font-size:15px; color:rgba(255,255,255,0.62); line-height:1.8; margin-bottom:18px;">
+          O Instituto NCForenses é um laboratório de ciências forenses sediado no Porto, dedicado à análise de documentos, escrita manual e perícias forenses de referência em Portugal.
+        </p>
+        <p style="font-size:15px; color:rgba(255,255,255,0.62); line-height:1.8; margin-bottom:18px;">
+          A nossa equipa multidisciplinar combina experiência técnica com as mais recentes metodologias científicas internacionais, assegurando resultados fiáveis para tribunais, entidades públicas e privadas, e particulares.
+        </p>
+        <p style="font-size:15px; color:rgba(255,255,255,0.62); line-height:1.8; margin-bottom:36px;">
+          Participamos ativamente em projetos de investigação, conferências internacionais e colaborações universitárias, mantendo-nos na vanguarda das ciências forenses europeias.
+        </p>
+
+        <div>
+          <p style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:rgba(255,255,255,0.35); text-transform:uppercase; margin-bottom:12px;">Parcerias Institucionais</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <span style="padding:5px 14px; font-size:11px; border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.45); border-radius:100px;">ISEP</span>
+            <span style="padding:5px 14px; font-size:11px; border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.45); border-radius:100px;">Ordem dos Advogados</span>
+            <span style="padding:5px 14px; font-size:11px; border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.45); border-radius:100px;">APCF</span>
+            <span style="padding:5px 14px; font-size:11px; border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.45); border-radius:100px;">Universidade Portucalense</span>
           </div>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label" for="telefone">Telefone</label>
-            <input class="form-input" type="tel" id="telefone" name="telefone" placeholder="+351 9XX XXX XXX" autocomplete="tel"/>
+      </div>
+
+      <!-- Right -->
+      <div style="display:flex; flex-direction:column; gap:12px;">
+
+        <!-- Director card -->
+        <div style="border-radius:18px; padding:28px; background:rgba(94,210,156,0.04); border:1px solid rgba(94,210,156,0.12);">
+          <div style="display:flex; align-items:flex-start; gap:18px;">
+            <div style="width:56px; height:56px; border-radius:50%; background:rgba(94,210,156,0.15); display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:18px; font-family:'Instrument Serif',serif; font-style:italic; color:#5ed29c; font-weight:700;">CF</div>
+            <div>
+              <h4 style="font-size:16px; font-weight:700; color:white; margin-bottom:4px;">Dr.ª Carina Fernandes</h4>
+              <p style="font-size:12px; color:#5ed29c; margin-bottom:14px; letter-spacing:0.04em;">Coordenadora · Instituto NCForenses</p>
+              <p style="font-size:13px; color:rgba(255,255,255,0.58); line-height:1.75;">Perita forense com reconhecimento europeu e internacional. Membro da rede ENFHEX, IGS e SIPDO. Premiada com o <em>AFDE Bryan Found Research Award</em> (IGS, 2017). Membro editorial do <em>Journal of Forensic Document Examination</em>.</p>
+            </div>
           </div>
-          <div class="form-group">
-            <label class="form-label" for="area">Área de Perícia</label>
-            <select class="form-select" id="area" name="area">
-              <option value="" disabled selected>Selecionar área</option>
-              <option>ADN e Genética Forense</option>
-              <option>Análise Toxicológica</option>
-              <option>Documentoscopia</option>
-              <option>Balística Forense</option>
-              <option>Informática Forense</option>
-              <option>Serologia Forense</option>
-              <option>Outra</option>
+        </div>
+
+        <!-- Memberships -->
+        <div class="card-glass" style="border-radius:14px; padding:18px 20px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <i data-lucide="globe" style="width:16px;height:16px;color:#5ed29c;"></i>
+            </div>
+            <div>
+              <p style="font-size:13px; font-weight:600; color:white;">ENFSI-ENFHEX</p>
+              <p style="font-size:11px; color:rgba(255,255,255,0.4);">European Network of Forensic Handwriting Experts</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-glass" style="border-radius:14px; padding:18px 20px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <i data-lucide="award" style="width:16px;height:16px;color:#5ed29c;"></i>
+            </div>
+            <div>
+              <p style="font-size:13px; font-weight:600; color:white;">IGS</p>
+              <p style="font-size:11px; color:rgba(255,255,255,0.4);">International Graphonomics Society</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-glass" style="border-radius:14px; padding:18px 20px;">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div style="width:36px; height:36px; border-radius:10px; background:rgba(94,210,156,0.1); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <i data-lucide="users" style="width:16px;height:16px;color:#5ed29c;"></i>
+            </div>
+            <div>
+              <p style="font-size:13px; font-weight:600; color:white;">SIPDO</p>
+              <p style="font-size:11px; color:rgba(255,255,255,0.4);">Delegação Portuguesa · Soc. Internacional de Peritos em Documentoscopia</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════
+     CONTACTOS
+═══════════════════════════════════════════ -->
+<section id="contactos" style="padding:96px 0; position:relative; overflow:hidden;">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 80% 20%, rgba(94,210,156,0.04) 0%, transparent 55%); pointer-events:none;"></div>
+  <div style="max-width:1280px; margin:0 auto; padding:0 32px; position:relative;">
+
+    <div style="margin-bottom:56px;">
+      <span class="section-tag" style="display:block; margin-bottom:14px;">Contactos</span>
+      <h2 style="font-family:'Inter',sans-serif; font-weight:900; font-size:clamp(30px,4vw,50px); line-height:1.08; letter-spacing:-0.02em; max-width:480px;">
+        Solicite a sua<br><em style="font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; color:#5ed29c;">análise pericial</em>
+      </h2>
+    </div>
+
+    <div class="grid-2col" style="gap:48px;">
+
+      <!-- Info -->
+      <div style="display:flex; flex-direction:column; gap:36px;">
+        <div>
+          <p style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:rgba(255,255,255,0.35); text-transform:uppercase; margin-bottom:16px;">Localização</p>
+          <div style="display:flex; align-items:flex-start; gap:12px;">
+            <i data-lucide="map-pin" style="width:16px;height:16px;color:#5ed29c;flex-shrink:0;margin-top:2px;"></i>
+            <div>
+              <p style="font-size:14px; color:white; line-height:1.65;">Instituto NCForenses — Ciências Forenses</p>
+              <p style="font-size:14px; color:rgba(255,255,255,0.58); line-height:1.65;">Rua Pinto Bessa, nº. 522, R/C Esq.</p>
+              <p style="font-size:14px; color:rgba(255,255,255,0.58); line-height:1.65;">4300-428 Porto, Portugal</p>
+              <p style="font-size:12px; color:rgba(255,255,255,0.3); margin-top:4px;">Atendimento presencial com marcação prévia</p>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <p style="font-size:11px; font-weight:700; letter-spacing:0.12em; color:rgba(255,255,255,0.35); text-transform:uppercase; margin-bottom:16px;">Contacto Direto</p>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <i data-lucide="phone" style="width:15px;height:15px;color:#5ed29c;flex-shrink:0;"></i>
+              <a href="tel:+351224022684" style="font-size:14px; color:white; text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='white'">+351 224 022 684</a>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <i data-lucide="smartphone" style="width:15px;height:15px;color:#5ed29c;flex-shrink:0;"></i>
+              <a href="tel:+351916933904" style="font-size:14px; color:white; text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='white'">+351 916 933 904</a>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <i data-lucide="mail" style="width:15px;height:15px;color:#5ed29c;flex-shrink:0;"></i>
+              <a href="mailto:geral@ncforenses.pt" style="font-size:14px; color:white; text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='white'">geral@ncforenses.pt</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Map placeholder -->
+        <div style="border-radius:16px; height:180px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;">
+          <i data-lucide="map" style="width:28px;height:28px;color:rgba(94,210,156,0.4);"></i>
+          <p style="font-size:12px; color:rgba(255,255,255,0.3);">41.150563, -8.591914</p>
+          <a href="https://maps.google.com/?q=Rua+Pinto+Bessa+522+Porto" target="_blank" rel="noopener" style="font-size:12px; color:rgba(94,210,156,0.6); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(94,210,156,0.6)'">Ver no Google Maps →</a>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div style="border-radius:20px; padding:32px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06);">
+        <h3 style="font-size:19px; font-weight:700; color:white; margin-bottom:6px;">Solicitar Análise</h3>
+        <p style="font-size:13px; color:rgba(255,255,255,0.4); margin-bottom:26px;">Descreva a sua situação e entraremos em contacto brevemente.</p>
+
+        <form onsubmit="handleSubmit(event)" style="display:flex; flex-direction:column; gap:16px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+            <div>
+              <label style="display:block; font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.38); margin-bottom:6px;">Nome</label>
+              <input type="text" placeholder="O seu nome" class="form-field">
+            </div>
+            <div>
+              <label style="display:block; font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.38); margin-bottom:6px;">E-mail</label>
+              <input type="email" placeholder="email@exemplo.com" class="form-field">
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block; font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.38); margin-bottom:6px;">Tipo de Perícia</label>
+            <select class="form-field">
+              <option value="">Selecione o tipo de análise</option>
+              <option value="documentos">Documentos</option>
+              <option value="escrita">Escrita Manual</option>
+              <option value="assinaturas">Assinaturas Eletrónicas</option>
+              <option value="informaticas">Informáticas</option>
+              <option value="impressoes">Impressões Digitais</option>
+              <option value="outros">Outros Serviços</option>
             </select>
           </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="entidade">Entidade / Instituição</label>
-          <input class="form-input" type="text" id="entidade" name="entidade" placeholder="Tribunal, Advogado, Polícia, Particular…"/>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="descricao">Descrição do pedido</label>
-          <textarea class="form-textarea" id="descricao" name="descricao" placeholder="Descreva brevemente a natureza da análise e a urgência do pedido…" rows="4"></textarea>
-        </div>
-        <div class="form-group" style="margin-top:8px;">
-          <button type="submit" class="btn-primary submit-btn" id="submitBtn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-            <span id="submitText">Enviar Pedido</span>
+
+          <div>
+            <label style="display:block; font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.38); margin-bottom:6px;">Assunto</label>
+            <input type="text" placeholder="Resumo breve" class="form-field">
+          </div>
+
+          <div>
+            <label style="display:block; font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.38); margin-bottom:6px;">Mensagem</label>
+            <textarea rows="4" placeholder="Descreva detalhadamente o que precisa..." class="form-field" style="resize:none;"></textarea>
+          </div>
+
+          <button type="submit" style="display:flex; align-items:center; justify-content:center; gap:8px; background:#5ed29c; color:#070b0a; font-weight:700; font-size:13px; letter-spacing:0.1em; text-transform:uppercase; padding:15px; border-radius:12px; border:none; cursor:pointer; transition:background 0.25s ease; font-family:'Inter',sans-serif;"
+            onmouseover="this.style.background='white';" onmouseout="this.style.background='#5ed29c';">
+            Enviar Pedido <i data-lucide="send" style="width:15px;height:15px;"></i>
           </button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ── FOOTER ─────────────────────────────────────────────────── -->
-<footer>
-  <div class="footer-copy">
-    © 2026 NC Forenses, Lda. · NIF 500 000 000 · Acreditação IPAC Nº L0000
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════ -->
+<footer style="padding:40px 0; border-top:1px solid rgba(255,255,255,0.05);">
+  <div style="max-width:1280px; margin:0 auto; padding:0 32px; display:flex; flex-direction:column; gap:24px; flex-wrap:wrap;" id="footer-inner">
+    <div>
+      <img src="/Logo_NCForenses_Resize.jpg" alt="NC Forenses" style="height:30px; width:auto; filter:brightness(0) invert(1); margin-bottom:10px;">
+      <p style="font-size:12px; color:rgba(255,255,255,0.3); line-height:1.6;">Instituto NCForenses — Ciências Forenses<br>A Inovação e o Conhecimento ao serviço de uma Justiça mais célere.</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:20px 28px;">
+      <a href="#laboratorio" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Laboratório</a>
+      <a href="#pericias" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Perícias</a>
+      <a href="#investigacao" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Investigação</a>
+      <a href="#noticias" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Notícias</a>
+      <a href="#sobre-nos" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Sobre Nós</a>
+      <a href="#contactos" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Contactos</a>
+    </div>
+    <p style="font-size:11px; color:rgba(255,255,255,0.18);">© 2026 Instituto NCForenses.<br>Todos os direitos reservados.</p>
   </div>
-  <nav class="footer-links" aria-label="Links de rodapé">
-    <a href="#">Política de Privacidade</a>
-    <a href="#">Termos e Condições</a>
-    <a href="#">Denúncias</a>
-  </nav>
 </footer>
 
+
 <script>
+  // Lucide icons
+  lucide.createIcons();
+
+  // HLS video
+  const video = document.getElementById('hero-video');
+  const src = 'https://stream.mux.com/tLkHO1qZoaaQOUeVWo8hEBeGQfySP02EPS02BmnNFyXys.m3u8';
+  if (Hls.isSupported()) {
+    const hls = new Hls({ enableWorker: false });
+    hls.loadSource(src);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = src;
+    video.play().catch(() => {});
+  }
+
   // Mobile menu
   const hamburger = document.getElementById('hamburger');
-  const mobileMenu = document.getElementById('mobileMenu');
-  const mobileClose = document.getElementById('mobileClose');
+  const closeBtn = document.getElementById('close-menu');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const mobLinks = document.querySelectorAll('.mob-link');
 
-  hamburger.addEventListener('click', () => mobileMenu.classList.add('open'));
-  mobileClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
-  document.querySelectorAll('.mobile-link').forEach(function(link) {
-    link.addEventListener('click', function() { mobileMenu.classList.remove('open'); });
+  function openMenu() { mobileMenu.style.visibility='visible'; mobileMenu.style.opacity='1'; }
+  function closeMenu() { mobileMenu.style.opacity='0'; mobileMenu.style.visibility='hidden'; }
+
+  hamburger.addEventListener('click', openMenu);
+  closeBtn.addEventListener('click', closeMenu);
+  mobLinks.forEach(l => l.addEventListener('click', closeMenu));
+
+  // Desktop nav visibility (CSS handles it, but ensure correct display)
+  const desktopNav = document.getElementById('desktop-nav');
+  desktopNav.style.display = window.innerWidth >= 1024 ? 'flex' : 'none';
+  desktopNav.style.alignItems = 'center';
+  desktopNav.style.gap = '32px';
+  window.addEventListener('resize', () => {
+    desktopNav.style.display = window.innerWidth >= 1024 ? 'flex' : 'none';
   });
 
-  // Scroll reveal
-  var observer = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) entry.target.classList.add('visible');
-    });
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-  document.querySelectorAll('.reveal').forEach(function(el) { observer.observe(el); });
-
-  // Nav on scroll
-  var nav = document.getElementById('nav');
-  window.addEventListener('scroll', function() {
-    if (window.scrollY > 40) {
-      nav.style.height = '54px';
-      nav.style.borderBottomColor = 'rgba(221,227,240,0.11)';
+  // Sticky nav background
+  const nav = document.getElementById('site-nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.style.background = 'rgba(7,11,10,0.94)';
+      nav.style.backdropFilter = 'blur(18px)';
+      nav.style.WebkitBackdropFilter = 'blur(18px)';
+      nav.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
     } else {
-      nav.style.height = '64px';
-      nav.style.borderBottomColor = 'rgba(221,227,240,0.07)';
+      nav.style.background = 'transparent';
+      nav.style.backdropFilter = 'none';
+      nav.style.WebkitBackdropFilter = 'none';
+      nav.style.borderBottom = 'none';
     }
   }, { passive: true });
 
-  // Form submit feedback (safe textContent only)
-  var form = document.getElementById('contactForm');
-  var submitBtn = document.getElementById('submitBtn');
-  var submitText = document.getElementById('submitText');
-
-  if (form && submitBtn && submitText) {
-    form.addEventListener('submit', function(e) {
-      e.preventDefault();
-      submitText.textContent = '✓ Pedido Enviado';
-      submitBtn.style.opacity = '0.7';
-      submitBtn.style.pointerEvents = 'none';
-      setTimeout(function() {
-        submitText.textContent = 'Enviar Pedido';
-        submitBtn.style.opacity = '';
-        submitBtn.style.pointerEvents = '';
-      }, 3000);
-    });
+  // Form submit
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type=submit]');
+    btn.textContent = 'Mensagem enviada ✓';
+    btn.style.background = 'rgba(94,210,156,0.2)';
+    btn.style.color = '#5ed29c';
+    btn.disabled = true;
   }
+
+  // Re-init icons after any dynamic changes
+  setTimeout(() => lucide.createIcons(), 100);
+
+  // ═══════════════════════════════════════════
+  // SCROLL REVEAL SYSTEM
+  // ═══════════════════════════════════════════
+  (function initReveal() {
+    const tracked = [];
+
+    function mark(el, dir, delay) {
+      if (!el || el._rv) return;
+      el._rv = true;
+      el.style.opacity = '0';
+      el.style.transition = [
+        `opacity 0.7s cubic-bezier(.22,1,.36,1) ${delay}ms`,
+        `transform 0.7s cubic-bezier(.22,1,.36,1) ${delay}ms`
+      ].join(', ');
+      el.style.transform = dir === 'left'
+        ? 'translateX(-28px)'
+        : 'translateY(28px)';
+      tracked.push(el);
+    }
+
+    document.querySelectorAll('section:not(#hero)').forEach(sec => {
+      const inGrid2 = el => !!el.closest('.grid-2col');
+
+      // Section tag: only when NOT already inside a grid-2col column
+      const tag = sec.querySelector('.section-tag');
+      if (tag && !inGrid2(tag)) mark(tag, 'up', 0);
+
+      // h2: only when NOT inside grid-2col or flex-row-header
+      const h2 = sec.querySelector('h2');
+      if (h2 && !inGrid2(h2) && !h2.closest('.flex-row-header')) mark(h2, 'up', 90);
+
+      // flex-row-header children (Perícias / Notícias heading + CTA)
+      sec.querySelectorAll('.flex-row-header').forEach(row => {
+        [...row.children].forEach((c, i) => mark(c, 'up', i * 110));
+      });
+
+      // grid-2col: animate each column as a single unit
+      sec.querySelectorAll('.grid-2col').forEach(grid => {
+        [...grid.children].forEach((col, i) => mark(col, 'up', i * 140));
+      });
+
+      // grid-3col: stagger each card
+      sec.querySelectorAll('.grid-3col').forEach(grid => {
+        [...grid.children].forEach((card, i) => mark(card, 'up', i * 70));
+      });
+
+      // grid-4col: stagger stats cells
+      sec.querySelectorAll('.grid-4col').forEach(grid => {
+        [...grid.children].forEach((cell, i) => mark(cell, 'up', i * 90));
+      });
+
+      // research cards: slide from left
+      sec.querySelectorAll('.research-card').forEach((card, i) => mark(card, 'left', i * 90));
+
+      // bottom note after grid-3col (Perícias clients row)
+      const note = sec.querySelector('.grid-3col + div');
+      if (note) mark(note, 'up', 80);
+    });
+
+    // Dividers: line-reveal (scaleX 0 → 1)
+    document.querySelectorAll('.divider').forEach(el => {
+      if (el._rv) return;
+      el._rv = true;
+      el.style.opacity = '0';
+      el.style.transform = 'scaleX(0)';
+      el.style.transformOrigin = 'center';
+      el.style.transition = 'opacity 0.5s ease, transform 1.1s cubic-bezier(.22,1,.36,1)';
+      tracked.push(el);
+    });
+
+    // Intersection Observer
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        target.style.opacity = '1';
+        target.style.transform = 'none';
+        io.unobserve(target);
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+
+    tracked.forEach(el => io.observe(el));
+  })();
 </script>
 </body>
 </html>
