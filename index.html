@@ -112,6 +112,17 @@
     .form-field::placeholder { color: rgba(255,255,255,0.28); }
     .form-field option { background: #0d1a16; }
 
+    /* Section entrance transitions */
+    section:not(#hero) {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.85s cubic-bezier(.22,1,.36,1), transform 0.85s cubic-bezier(.22,1,.36,1);
+    }
+    section:not(#hero).in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     ::-webkit-scrollbar { width: 3px; }
     ::-webkit-scrollbar-track { background: #070b0a; }
     ::-webkit-scrollbar-thumb { background: rgba(94,210,156,0.3); border-radius: 2px; }
@@ -160,7 +171,7 @@
     <div style="display:flex; align-items:center; justify-content:space-between; height:76px;">
 
       <a href="#hero" style="display:flex; align-items:center; flex-shrink:0;">
-        <img src="/NcForenses_logo.png" alt="NC Forenses" style="height:36px; width:auto; ">
+        <img src="/NcForenses_logo.png" alt="NC Forenses" style="height:56px; width:auto; ">
       </a>
 
       <nav style="display:none;" id="desktop-nav" class="lg:!flex" style="align-items:center; gap:32px;">
@@ -840,7 +851,7 @@
 <footer style="padding:40px 0; border-top:1px solid rgba(255,255,255,0.05);">
   <div style="max-width:1280px; margin:0 auto; padding:0 32px; display:flex; flex-direction:column; gap:24px; flex-wrap:wrap;" id="footer-inner">
     <div>
-      <img src="/NcForenses_logo.png" alt="NC Forenses" style="height:30px; width:auto;  margin-bottom:10px;">
+      <img src="/NcForenses_logo.png" alt="NC Forenses" style="height:48px; width:auto; margin-bottom:10px;">
       <p style="font-size:12px; color:rgba(255,255,255,0.3); line-height:1.6;">Instituto NCForenses — Ciências Forenses<br>A Inovação e o Conhecimento ao serviço de uma Justiça mais célere.</p>
     </div>
     <div style="display:flex; flex-wrap:wrap; gap:20px 28px;">
@@ -1005,6 +1016,19 @@
     }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
 
     tracked.forEach(el => io.observe(el));
+  })();
+
+  // Section entrance observer
+  (function initSectionReveal() {
+    const sectionObs = new IntersectionObserver(entries => {
+      entries.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        target.classList.add('in-view');
+        sectionObs.unobserve(target);
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -40px 0px' });
+
+    document.querySelectorAll('section:not(#hero)').forEach(sec => sectionObs.observe(sec));
   })();
 </script>
 </body>
