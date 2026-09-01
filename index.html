@@ -62,6 +62,10 @@
       transition: color 0.25s ease;
     }
     .nav-link:hover { color: #5ed29c; }
+    @media (min-width: 1024px) and (max-width: 1279px) {
+      .nav-link { font-size: 11.5px; letter-spacing: 0.05em; }
+      #nav-cta { padding: 9px 15px !important; font-size: 10px !important; }
+    }
 
     .section-tag {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -98,6 +102,38 @@
       transition: border-color 0.3s ease, transform 0.3s ease;
     }
     .news-card:hover { border-color: rgba(94,210,156,0.22); transform: translateY(-2px); }
+
+    .training-card {
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.015);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.3s ease, transform 0.3s ease, background 0.3s ease;
+    }
+    .training-card:hover {
+      border-color: rgba(94,210,156,0.22);
+      background: rgba(94,210,156,0.02);
+      transform: translateY(-2px);
+    }
+    .training-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: rgba(255,255,255,0.42);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .training-meta svg { width: 13px; height: 13px; color: rgba(94,210,156,0.7); flex-shrink: 0; }
+    .training-link {
+      margin-top: auto;
+      padding-top: 18px;
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: #5ed29c; text-decoration: none;
+      transition: gap 0.25s ease;
+    }
+    .training-link:hover { gap: 11px; }
+    .training-link svg { width: 13px; height: 13px; }
 
     .form-field {
       background: rgba(255,255,255,0.04);
@@ -400,10 +436,11 @@
         <img src="NcForenses_logo.png" alt="NC Forenses" style="height:56px; width:auto;">
       </a>
 
-      <nav style="display:none;" id="desktop-nav" class="lg:!flex" style="align-items:center; gap:32px;">
+      <nav style="display:none;" id="desktop-nav" class="lg:!flex">
         <a href="#laboratorio" class="nav-link">LABORATÓRIO</a>
         <a href="#pericias" class="nav-link">PERÍCIAS</a>
         <a href="#investigacao" class="nav-link">INVESTIGAÇÃO</a>
+        <a href="#formacao" class="nav-link">FORMAÇÃO</a>
         <a href="#noticias" class="nav-link">NOTÍCIAS</a>
         <a href="#sobre-nos" class="nav-link">SOBRE NÓS</a>
         <a href="#contactos" class="nav-link">CONTACTOS</a>
@@ -429,6 +466,7 @@
   <a href="#laboratorio" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">LABORATÓRIO</a>
   <a href="#pericias" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">PERÍCIAS</a>
   <a href="#investigacao" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">INVESTIGAÇÃO</a>
+  <a href="#formacao" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">FORMAÇÃO</a>
   <a href="#noticias" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">NOTÍCIAS</a>
   <a href="#sobre-nos" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">SOBRE NÓS</a>
   <a href="#contactos" class="mob-link" style="color:white; font-size:22px; font-weight:300; letter-spacing:0.2em; text-decoration:none;">CONTACTOS</a>
@@ -796,6 +834,130 @@
 
 
 <!-- ═══════════════════════════════════════════
+     FORMAÇÃO
+═══════════════════════════════════════════ -->
+<section id="formacao" style="padding:96px 0; position:relative; overflow:hidden;">
+  <div style="position:absolute; inset:0; background:radial-gradient(ellipse at 20% 25%, rgba(94,210,156,0.04) 0%, transparent 55%); pointer-events:none;"></div>
+  <div style="max-width:1280px; margin:0 auto; padding:0 32px; position:relative;">
+
+    <div class="flex-row-header" style="margin-bottom:56px;">
+      <div>
+        <span class="section-tag" style="display:block; margin-bottom:14px;">Formação</span>
+        <h2 style="font-family:'Inter',sans-serif; font-weight:900; font-size:clamp(30px,4vw,50px); line-height:1.08; letter-spacing:-0.02em; max-width:600px;">
+          Conhecimento que se<br><em style="font-family:'Instrument Serif',serif; font-style:italic; font-weight:400; color:#5ed29c;">transmite</em>
+        </h2>
+      </div>
+      <p style="font-size:14px; color:rgba(255,255,255,0.5); line-height:1.75; max-width:380px;">
+        Formamos profissionais, estudantes e instituições em análise forense de documentos e escrita manual — em programas à medida ou em workshops abertos.
+      </p>
+    </div>
+
+    <!-- Duas modalidades -->
+    <div class="grid-2col" style="gap:14px; margin-bottom:56px;">
+
+      <div class="card-glass" style="border-radius:16px; padding:28px 30px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+          <span style="display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; background:rgba(94,210,156,0.1);">
+            <i data-lucide="graduation-cap" style="width:18px; height:18px; color:#5ed29c;"></i>
+          </span>
+          <h3 style="font-size:16px; font-weight:700; color:white;">Formações à Medida</h3>
+        </div>
+        <p style="font-size:13.5px; color:rgba(255,255,255,0.55); line-height:1.75;">
+          O Instituto NCForenses disponibiliza formações à medida para entidades públicas ou privadas, no âmbito da análise de documentos e escrita manual. Os conteúdos e a duração são definidos em função das necessidades de cada equipa.
+        </p>
+        <a href="#contactos" class="training-link">
+          Pedir proposta
+          <i data-lucide="arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="card-glass" style="border-radius:16px; padding:28px 30px;">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:14px;">
+          <span style="display:flex; align-items:center; justify-content:center; width:38px; height:38px; border-radius:10px; background:rgba(94,210,156,0.1);">
+            <i data-lucide="presentation" style="width:18px; height:18px; color:#5ed29c;"></i>
+          </span>
+          <h3 style="font-size:16px; font-weight:700; color:white;">Palestras &amp; Workshops</h3>
+        </div>
+        <p style="font-size:13.5px; color:rgba(255,255,255,0.55); line-height:1.75;">
+          O Instituto organiza palestras e workshops sobre análise forense de documentos e escrita manual, destinados a profissionais, estudantes e ao público em geral. Contacte-nos para receber informação sobre as próximas formações e atividades.
+        </p>
+        <a href="#contactos" class="training-link">
+          Receber informações
+          <i data-lucide="arrow-right"></i>
+        </a>
+      </div>
+    </div>
+
+    <!-- Programas -->
+    <span class="section-tag" style="display:block; margin-bottom:20px; color:rgba(255,255,255,0.35);">Programas</span>
+
+    <div class="grid-3col">
+
+      <div class="training-card" style="border-radius:16px; padding:24px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Formação</span>
+          <span style="font-size:11px; color:rgba(255,255,255,0.3);">Setor bancário</span>
+        </div>
+        <h4 style="font-size:14.5px; font-weight:700; color:white; margin-bottom:10px; line-height:1.45;">Análise de Documentos e de Escrita Manual em Contexto Bancário</h4>
+        <p style="font-size:12.5px; color:rgba(255,255,255,0.5); line-height:1.7; margin-bottom:16px;">
+          <strong style="color:rgba(255,255,255,0.75); font-weight:600;">Destinatários:</strong> funcionários bancários.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <span class="training-meta"><i data-lucide="calendar"></i> Data e horário a definir</span>
+          <span class="training-meta"><i data-lucide="map-pin"></i> Local a definir</span>
+        </div>
+        <a href="#contactos" class="training-link">
+          Mais informações
+          <i data-lucide="arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="training-card" style="border-radius:16px; padding:24px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Workshop</span>
+          <span style="font-size:11px; color:rgba(255,255,255,0.3);">Estudantes &amp; profissionais</span>
+        </div>
+        <h4 style="font-size:14.5px; font-weight:700; color:white; margin-bottom:10px; line-height:1.45;">Análise Forense de Documentos e Escrita Manual</h4>
+        <p style="font-size:12.5px; color:rgba(255,255,255,0.5); line-height:1.7; margin-bottom:16px;">
+          <strong style="color:rgba(255,255,255,0.75); font-weight:600;">Destinatários:</strong> estudantes da área das Ciências Forenses, Direito ou cursos afins, e profissionais que lidam, direta ou indiretamente, com esta temática.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <span class="training-meta"><i data-lucide="calendar"></i> Data a definir</span>
+          <span class="training-meta"><i data-lucide="map-pin"></i> Porto</span>
+        </div>
+        <a href="#contactos" class="training-link">
+          Mais informações
+          <i data-lucide="arrow-right"></i>
+        </a>
+      </div>
+
+      <div class="training-card" style="border-radius:16px; padding:24px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+          <span style="padding:3px 10px; font-size:10px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:rgba(94,210,156,0.1); color:#5ed29c; border-radius:4px;">Workshop</span>
+          <span style="font-size:11px; color:rgba(255,255,255,0.3);">Âmbito judicial</span>
+        </div>
+        <h4 style="font-size:14.5px; font-weight:700; color:white; margin-bottom:10px; line-height:1.45;">Exames Periciais de Documentos e Escrita Manual no Âmbito Judicial</h4>
+        <p style="font-size:12.5px; color:rgba(255,255,255,0.5); line-height:1.7; margin-bottom:16px;">
+          <strong style="color:rgba(255,255,255,0.75); font-weight:600;">Destinatários:</strong> magistrados e funcionários judiciais; advogados, solicitadores e empregados forenses.
+        </p>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <span class="training-meta"><i data-lucide="calendar"></i> Data e horário a definir</span>
+          <span class="training-meta"><i data-lucide="map-pin"></i> Porto</span>
+        </div>
+        <a href="#contactos" class="training-link">
+          Mais informações
+          <i data-lucide="arrow-right"></i>
+        </a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+
+<!-- ═══════════════════════════════════════════
      NOTÍCIAS
 ═══════════════════════════════════════════ -->
 <section id="noticias" style="padding:96px 0; position:relative; overflow:hidden;">
@@ -1047,6 +1209,7 @@
               <option value="informaticas">Informáticas</option>
               <option value="impressoes">Impressões Digitais</option>
               <option value="outros">Outros Serviços</option>
+              <option value="formacao">Formação / Workshops</option>
             </select>
           </div>
 
@@ -1084,6 +1247,7 @@
       <a href="#laboratorio" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Laboratório</a>
       <a href="#pericias" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Perícias</a>
       <a href="#investigacao" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Investigação</a>
+      <a href="#formacao" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Formação</a>
       <a href="#noticias" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Notícias</a>
       <a href="#sobre-nos" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Sobre Nós</a>
       <a href="#contactos" style="font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); text-decoration:none; transition:color 0.2s ease;" onmouseover="this.style.color='#5ed29c'" onmouseout="this.style.color='rgba(255,255,255,0.35)'">Contactos</a>
@@ -1125,12 +1289,13 @@
 
   // Desktop nav visibility (CSS handles it, but ensure correct display)
   const desktopNav = document.getElementById('desktop-nav');
-  desktopNav.style.display = window.innerWidth >= 1024 ? 'flex' : 'none';
-  desktopNav.style.alignItems = 'center';
-  desktopNav.style.gap = '32px';
-  window.addEventListener('resize', () => {
+  const syncDesktopNav = () => {
     desktopNav.style.display = window.innerWidth >= 1024 ? 'flex' : 'none';
-  });
+    desktopNav.style.gap = window.innerWidth >= 1280 ? '32px' : '20px';
+  };
+  desktopNav.style.alignItems = 'center';
+  syncDesktopNav();
+  window.addEventListener('resize', syncDesktopNav);
 
   // Sticky nav background
   const nav = document.getElementById('site-nav');
