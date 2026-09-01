@@ -1,0 +1,6 @@
+# Artefactos de teste / capturas de ecrã
+.playwright-mcp/
+screenshot-*.png
+s-*.png
+rev-*.png
+fix-logo.png
